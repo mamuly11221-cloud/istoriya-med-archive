@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "История болезни — медицинский архив",
+  "short_name": "История болезни",
+  "description": "Локальный медицинский архив пациента",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f8fa",
+  "theme_color": "#0b6b5c"
+}
