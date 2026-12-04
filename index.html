@@ -10,67 +10,143 @@
 
 <title>История болезни — медицинский архив</title>
 <style>
-:root{--bg:#f7f8fa;--fg:#17212b;--card:#fff;--muted:#66727d;--line:#dce2e7;--accent:#087b68;--soft:#e6f3f0;--danger:#a83232;--shadow:0 2px 12px #17212b12}
-@media(prefers-color-scheme:dark){:root{--bg:#111719;--fg:#edf3f2;--card:#1b2527;--muted:#aab8b7;--line:#354345;--accent:#56c5ae;--soft:#203b36;--danger:#ff8585;--shadow:none}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:86px}header{padding:16px 15px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}h1{font-size:20px;margin:0 0 4px}.sub{color:var(--muted);font-size:12px}main{max-width:900px;margin:auto;padding:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0;box-shadow:var(--shadow)}.card h3{margin:0 0 8px;font-size:16px}.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.stat{background:var(--soft);border-radius:10px;padding:10px}.stat b{display:block;font-size:20px}.muted{color:var(--muted);font-size:12px}button,.btn{border:0;border-radius:9px;padding:10px 12px;background:var(--accent);color:white;font-size:14px;cursor:pointer}button.secondary{background:var(--soft);color:var(--fg)}button.danger{background:#f8e7e7;color:var(--danger)}button:disabled{opacity:.5}input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);font:inherit;margin:4px 0 9px}textarea{min-height:88px;resize:vertical}label{font-size:13px;color:var(--muted)}nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;overflow-x:auto;z-index:4;padding:5px;gap:3px}nav button{flex:1;min-width:68px;background:transparent;color:var(--muted);padding:10px 5px;font-size:12px}nav button.on{background:var(--accent);color:white}.entry{border-left:3px solid var(--accent);padding-left:10px;margin:12px 0}.entry h4{margin:0 0 4px}.pill{display:inline-block;background:var(--soft);padding:3px 7px;border-radius:20px;font-size:11px;margin:2px}.hidden{display:none!important}.modal{position:fixed;inset:0;background:#0009;z-index:8;display:none;overflow:auto;padding:12px}.modalbox{max-width:650px;margin:20px auto;background:var(--card);border-radius:14px;padding:16px}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.warning{border-left:3px solid #d59a28;padding:8px 10px;background:#d59a2818;border-radius:5px}.filelink{display:block;margin:5px 0;overflow-wrap:anywhere}canvas{width:100%;max-height:210px}.empty{color:var(--muted);text-align:center;padding:22px}#printArea{display:none}
-@media print{body{background:white;color:black;padding:0}header,nav,main,.modal{display:none!important}#printArea{display:block!important;padding:18px;color:black}#printArea h1{font-size:22px}#printArea h2{font-size:17px;border-bottom:1px solid #aaa;margin-top:18px}#printArea p{white-space:pre-wrap} .printrow{break-inside:avoid}}
 
-/* ---------- Улучшенный мобильный интерфейс ---------- */
 :root{
-  --bg:#f3f6f7;--fg:#15252b;--card:#ffffff;--muted:#5e7078;
-  --line:#d7e1e4;--accent:#087b68;--soft:#e2f2ee;
-  --danger:#a83232;--shadow:0 5px 20px #173a3510;
+  color-scheme:light;
+  --bg:#f2f6f7;
+  --fg:#142b31;
+  --card:#ffffff;
+  --muted:#60737a;
+  --line:#dce6e8;
+  --accent:#087b68;
+  --accent-dark:#066454;
+  --soft:#e5f3ef;
+  --danger:#a83232;
+  --shadow:0 8px 26px rgba(20,54,58,.07);
 }
-body{font-size:17px;line-height:1.55;padding-bottom:142px}
-header{padding:22px 18px 17px;background:linear-gradient(135deg,#ffffff 0%,#edf7f4 100%);border-bottom:1px solid var(--line)}
-h1{font-size:25px;letter-spacing:-.4px;margin:0 0 5px}
-.sub{font-size:14px}
-main{padding:15px 14px 28px;max-width:760px}
-.card{border-radius:18px;padding:18px;margin:13px 0;box-shadow:0 5px 22px #193c3510}
-.card h3{font-size:21px;line-height:1.3;margin:0 0 12px}
-.row{gap:10px;margin:11px 0}
-.grid{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.stat{border-radius:15px;padding:15px;min-height:94px}
-.stat b{font-size:27px;line-height:1.15;margin-bottom:7px}
-.muted{font-size:14px;line-height:1.4}
-button,.btn{font-size:16px;font-weight:600;min-height:48px;padding:12px 16px;border-radius:12px;letter-spacing:.05px}
-button.secondary{background:#e5f2ef;color:#17483f}
-button.danger{background:#fff0ef;color:#a83232}
-input,select,textarea{font-size:17px;min-height:49px;padding:12px 13px;border-radius:12px;margin:6px 0 12px}
-textarea{min-height:112px}
-label{font-size:15px;font-weight:600;color:var(--muted)}
-nav{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  grid-auto-rows:minmax(49px,auto);gap:6px;
-  overflow:visible;padding:9px 10px max(10px,env(safe-area-inset-bottom));
-  background:#fffffffa;backdrop-filter:blur(16px);
-  border-top:1px solid #d5e0e3;box-shadow:0 -5px 22px #183b3510;
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+  padding-bottom:calc(145px + env(safe-area-inset-bottom));
 }
-nav button{
-  min-width:0;width:100%;min-height:49px;height:auto;
-  padding:8px 5px;font-size:14px;line-height:1.15;
-  white-space:normal;overflow-wrap:anywhere;border-radius:12px;
-  font-weight:650;background:#f0f5f4;color:#53666d;
+header{
+  position:sticky;top:0;z-index:3;
+  padding:22px 20px 17px;
+  background:linear-gradient(135deg,#fff 0%,#edf7f4 100%);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 3px 14px rgba(20,54,58,.035);
 }
-nav button.on{background:var(--accent);color:white;box-shadow:0 3px 9px #087b6830}
-.actions{gap:9px}
-.actions button{flex:1}
-.entry{padding-left:13px;margin:15px 0}
-.pill{font-size:13px;padding:5px 9px}
-.modal{padding:10px}
-.modalbox{margin:12px auto;padding:20px;border-radius:18px}
-.modalbox h2{font-size:23px;margin-top:0}
-.warning{padding:12px 14px;border-radius:10px;font-size:16px}
-.filelink{font-size:16px;padding:7px 0}
-.empty{font-size:16px;padding:28px 14px}
+h1{font-size:27px;line-height:1.2;letter-spacing:-.6px;margin:0 0 7px;font-weight:780}
+.sub{color:var(--muted);font-size:14px;line-height:1.4}
+main{width:100%;max-width:780px;margin:0 auto;padding:16px 14px 30px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:19px;margin:14px 0;box-shadow:var(--shadow);
+}
+.card h3{margin:0 0 13px;font-size:21px;line-height:1.3;letter-spacing:-.25px}
+.card p{margin:9px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{
+  background:linear-gradient(145deg,#e7f4f0,#dff0eb);
+  border:1px solid #d6ebe4;border-radius:17px;padding:16px;min-height:100px;
+}
+.stat b{display:block;font-size:30px;line-height:1.1;margin-bottom:8px;font-weight:780;color:#123b36}
+.muted{color:var(--muted);font-size:14px;line-height:1.45}
+button,.btn{
+  appearance:none;border:0;border-radius:13px;padding:13px 17px;
+  min-height:50px;background:var(--accent);color:white;
+  font:650 16px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  cursor:pointer;box-shadow:0 3px 8px rgba(8,123,104,.14);
+  touch-action:manipulation;
+}
+button:active{transform:translateY(1px)}
+button.secondary{background:#e8f3f0;color:#174b42;box-shadow:none}
+button.danger{background:#fff0ef;color:var(--danger);box-shadow:none}
+button:disabled{opacity:.5}
+input,select,textarea{
+  display:block;width:100%;min-height:51px;padding:12px 14px;
+  border:1px solid #cbd9dc;border-radius:13px;background:#fff;color:var(--fg);
+  font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  margin:6px 0 13px;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(8,123,104,.12)}
+textarea{min-height:120px;resize:vertical}
+label{display:block;font-size:15px;font-weight:650;color:#52666d;margin-top:8px}
+nav#nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:10;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:7px;overflow:visible;
+  padding:10px 10px calc(11px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.97);backdrop-filter:blur(18px);
+  border-top:1px solid #d8e3e5;
+  box-shadow:0 -8px 28px rgba(20,54,58,.09);
+}
+nav#nav button{
+  display:flex;align-items:center;justify-content:center;
+  min-width:0;width:100%;min-height:52px;height:auto;
+  margin:0;padding:8px 4px;border-radius:13px;
+  background:#f0f5f4;color:#536970;box-shadow:none;
+  font-size:14px;line-height:1.15;font-weight:700;
+  white-space:normal;overflow-wrap:anywhere;text-align:center;
+}
+nav#nav button.on{
+  background:linear-gradient(135deg,#0b8873,#08715f);
+  color:#fff;box-shadow:0 4px 12px rgba(8,123,104,.22);
+}
+.entry{border-left:4px solid var(--accent);padding:4px 0 4px 14px;margin:16px 0}
+.entry h4{margin:0 0 5px;font-size:17px}
+.pill{display:inline-block;background:var(--soft);color:#20594f;padding:5px 10px;border-radius:30px;font-size:13px;margin:3px}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(9,24,28,.58);z-index:20;display:none;overflow:auto;padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
+.modalbox{max-width:650px;margin:16px auto;background:var(--card);border-radius:22px;padding:21px;box-shadow:0 15px 50px rgba(0,0,0,.2)}
+.modalbox h2{font-size:24px;line-height:1.25;margin:0 0 17px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1;min-width:120px}
+.warning{border-left:4px solid #d59a28;padding:13px 15px;background:#fff7e9;border-radius:10px;color:#4e3c1b;font-size:16px;line-height:1.5}
+.filelink{display:block;margin:8px 0;overflow-wrap:anywhere;font-size:16px}
+canvas{width:100%;max-height:230px}
+.empty{color:var(--muted);text-align:center;padding:30px 16px;font-size:16px}
+details{padding:10px 0}
+summary{font-weight:650;color:var(--accent-dark);padding:7px 0}
+#printArea{display:none}
 @media(min-width:700px){
-  nav{display:flex;justify-content:center;grid-auto-rows:auto}
-  nav button{max-width:150px}
+  body{padding-bottom:100px}
+  nav#nav{display:flex!important;justify-content:center;gap:8px;padding:10px}
+  nav#nav button{min-width:105px;max-width:145px}
 }
-@media(max-width:360px){
-  nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-left:6px;padding-right:6px}
-  nav button{font-size:12px;padding:7px 3px}
-  .card{padding:15px}
+@media(max-width:370px){
+  body{font-size:16px}
+  header{padding:18px 16px 14px}
+  h1{font-size:24px}
+  main{padding:12px 10px 24px}
+  .card{padding:16px;border-radius:17px}
+  .card h3{font-size:19px}
+  nav#nav{gap:5px;padding-left:7px;padding-right:7px}
+  nav#nav button{font-size:12px;min-height:49px;padding:7px 2px}
+}
+@media(prefers-color-scheme:dark){
+  :root{color-scheme:dark;--bg:#101b1e;--fg:#e9f2f1;--card:#192629;--muted:#a9bcbd;--line:#34484b;--soft:#203b36;--shadow:0 8px 25px rgba(0,0,0,.18)}
+  header{background:linear-gradient(135deg,#192629,#1d3432)}
+  .stat{background:linear-gradient(145deg,#203b36,#1b332f);border-color:#31554d}
+  .stat b{color:#d5f3e9}
+  input,select,textarea{background:#142124;border-color:#3a5053;color:var(--fg)}
+  nav#nav{background:rgba(20,32,35,.97);border-color:#34484b}
+  nav#nav button{background:#263638;color:#c0d0d0}
+  nav#nav button.on{background:#087b68;color:white}
+  button.secondary{background:#263e3a;color:#d9eee8}
+  .warning{background:#3a3020;color:#f4dfb5}
+}
+@media print{
+  body{background:white;color:black;padding:0}
+  header,nav,main,.modal{display:none!important}
+  #printArea{display:block!important;padding:18px;color:black}
+  #printArea h1{font-size:22px}
+  #printArea h2{font-size:17px;border-bottom:1px solid #aaa;margin-top:18px}
+  #printArea p{white-space:pre-wrap}
+  .printrow{break-inside:avoid}
 }
 
 </style></head>
@@ -106,7 +182,7 @@ function filePut(k,b){return new Promise(r=>{if(!db)return r();let t=db.transact
 function fileGet(k){return new Promise(r=>{if(!db)return r(null);let q=db.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}
 function fileDel(k){try{db.transaction('f','readwrite').objectStore('f').delete(k)}catch(e){}}
 function showModal(html){$('modalContent').innerHTML=html;$('modal').style.display='block';$('modal').scrollTop=0}function closeModal(){$('modal').style.display='none'}
-function nav(){ $('nav').innerHTML=TABS.map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${n}</button>`).join('') }
+function nav(){ const icons={home:'⌂',records:'▤',labs:'⌁',treatments:'✚',meds:'▥',questions:'☷',more:'•••'}; $('nav').innerHTML=TABS.map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><span aria-hidden="true" style="font-size:17px;margin-right:5px">${icons[k]}</span><span>${n}</span></button>`).join('') }
 function go(t){tab=t;render()}function render(){nav();$('patientHead').textContent=D.patient+' · локальный архив';({home,records,labs,treatments,meds,questions,more})[tab]()}
 function card(title,body){return `<section class="card"><h3>${title}</h3>${body}</section>`}
 function home(){let latest=[...D.records].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];$('app').innerHTML=`<div class="grid"><div class="stat"><b>${D.records.length}</b><span class="muted">Записей в хронологии</span></div><div class="stat"><b>${D.labs.length}</b><span class="muted">Результатов анализов</span></div><div class="stat"><b>${D.treatments.length}</b><span class="muted">Этапов лечения</span></div><div class="stat"><b>${D.qs.filter(x=>!x.done).length}</b><span class="muted">Вопросов врачу</span></div></div>${card('Пациент',`<b>${esc(D.patient)}</b><p>${esc(D.diagnosis)}</p><button class="secondary" onclick="go('more')">Изменить данные пациента</button>`)}${card('Последняя запись',latest?`<b>${fmt(latest.date)} · ${esc(latest.kind)}</b><p>${esc(latest.conclusion)}</p><button class="secondary" onclick="go('records')">Открыть хронологию</button>`:'Записей пока нет')}${card('Контроль данных',`<div class="warning">PIN-код в этой версии блокирует только интерфейс. Данные в браузере не зашифрованы. Не используйте программу как единственное место хранения медицинских документов.</div><p class="muted">Дата формируется по местному времени устройства. Резервную копию рекомендуется создавать после каждого важного изменения.</p>`)}`}
