@@ -149,6 +149,81 @@ summary{font-weight:650;color:var(--accent-dark);padding:7px 0}
   .printrow{break-inside:avoid}
 }
 
+
+/* ===== REDESIGN 2026: layout and navigation ===== */
+:root{
+ --bg:#f4f6f8;--fg:#17212b;--card:#fff;--muted:#667482;--line:#e1e6eb;
+ --accent:#176b5b;--accent-dark:#105447;--soft:#e8f3ef;
+ --shadow:0 10px 30px rgba(20,35,50,.055);
+}
+body{font-size:17px;line-height:1.55;padding-bottom:calc(94px + env(safe-area-inset-bottom));background:#f4f6f8}
+header{position:relative;padding:28px 22px 22px;background:#fff;border:0;border-bottom:1px solid var(--line);box-shadow:none}
+header:before{content:"МЕДИЦИНСКИЙ АРХИВ";display:block;color:#176b5b;font-size:11px;font-weight:800;letter-spacing:1.7px;margin-bottom:10px}
+h1{font-size:30px;letter-spacing:-.8px;font-weight:800}
+.sub{font-size:14px}
+main{max-width:820px;padding:20px 16px 36px}
+.card{border:1px solid #e5e9ed;border-radius:22px;padding:22px;margin:15px 0;box-shadow:0 7px 22px rgba(24,39,55,.045)}
+.card h3{font-size:21px;font-weight:780;margin-bottom:16px}
+.grid{gap:12px}
+.stat{min-height:112px;padding:18px;border:0;border-radius:19px;background:#eaf2f0}
+.stat b{font-size:32px;color:#174e43}
+.muted{font-size:14px}
+button,.btn{min-height:54px;padding:14px 18px;border-radius:15px;font-size:16px;font-weight:700;box-shadow:none}
+button.secondary{background:#edf3f1;color:#174e43}
+button.danger{background:#fff0ef}
+input,select,textarea{min-height:55px;padding:14px 15px;border-radius:14px;font-size:17px}
+textarea{min-height:130px}
+label{font-size:15px;margin-top:12px}
+.entry{padding:8px 0 8px 15px}
+.warning{border-radius:14px;padding:16px;font-size:15px}
+nav#nav{
+ position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
+ z-index:10;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:6px;padding:8px;background:rgba(255,255,255,.97);backdrop-filter:blur(20px);
+ border:1px solid #e1e6eb;border-radius:21px;box-shadow:0 8px 32px rgba(15,35,45,.15)
+}
+nav#nav button{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;
+ min-width:0;width:100%;min-height:58px;padding:7px 2px;border-radius:14px;background:transparent;
+ color:#65727e;font-size:12px;line-height:1.1;white-space:normal;overflow-wrap:normal}
+nav#nav button .navicon{font-size:19px;line-height:1.1}
+nav#nav button.on{background:#176b5b;color:#fff;box-shadow:none}
+#app>.grid{margin-bottom:16px}
+.hero-panel{background:linear-gradient(135deg,#123f39,#1b7663);color:#fff;border-radius:24px;padding:23px;margin-bottom:16px;box-shadow:0 12px 28px rgba(17,85,70,.16)}
+.hero-panel .eyebrow{font-size:11px;letter-spacing:1.4px;font-weight:800;opacity:.78}
+.hero-panel h2{font-size:25px;line-height:1.25;margin:8px 0 6px}
+.hero-panel p{margin:0;color:rgba(255,255,255,.78);font-size:14px}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:15px 0}
+.quick-link{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;background:#fff;color:#1b2b35;border:1px solid #e3e9ec;border-radius:18px;padding:17px;min-height:105px;box-shadow:0 5px 16px rgba(24,39,55,.04)}
+.quick-link .qicon{font-size:23px;color:#176b5b}
+.quick-link small{font-size:13px;font-weight:500;color:#697783}
+.section-kicker{font-size:12px;font-weight:800;letter-spacing:1.2px;color:#71808b;margin:22px 2px 9px}
+.actions{gap:10px}
+.actions button{min-width:0}
+@media(min-width:700px){
+ body{padding-bottom:100px}
+ nav#nav{left:50%;right:auto;transform:translateX(-50%);width:min(650px,calc(100% - 32px));bottom:14px}
+ nav#nav button{min-width:0;max-width:none}
+}
+@media(max-width:370px){
+ main{padding-left:12px;padding-right:12px}
+ .card{padding:18px}
+ h1{font-size:27px}
+ .quick-grid{gap:8px}
+ .quick-link{padding:14px}
+}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#10191d;--fg:#edf3f3;--card:#192529;--muted:#a9b8bd;--line:#34464b;--soft:#223c36;--shadow:0 8px 25px rgba(0,0,0,.2)}
+ body{background:#10191d}
+ header{background:#172326;border-color:#34464b}
+ .card,.quick-link{background:#192529;border-color:#34464b;color:#edf3f3}
+ .stat{background:#203a35}.stat b{color:#d5f3e9}
+ nav#nav{background:rgba(23,35,38,.97);border-color:#34464b}
+ nav#nav button{color:#bdcbce}
+ nav#nav button.on{background:#176b5b;color:#fff}
+ input,select,textarea{background:#142124;border-color:#3a5053;color:var(--fg)}
+ .warning{background:#3a3020;color:#f4dfb5}
+}
+
 </style></head>
 <body>
 <header><h1>История болезни</h1><div class="sub" id="patientHead">Медицинский архив · локальное хранение на этом устройстве</div></header>
@@ -182,10 +257,33 @@ function filePut(k,b){return new Promise(r=>{if(!db)return r();let t=db.transact
 function fileGet(k){return new Promise(r=>{if(!db)return r(null);let q=db.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}
 function fileDel(k){try{db.transaction('f','readwrite').objectStore('f').delete(k)}catch(e){}}
 function showModal(html){$('modalContent').innerHTML=html;$('modal').style.display='block';$('modal').scrollTop=0}function closeModal(){$('modal').style.display='none'}
-function nav(){ const icons={home:'⌂',records:'▤',labs:'⌁',treatments:'✚',meds:'▥',questions:'☷',more:'•••'}; $('nav').innerHTML=TABS.map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><span aria-hidden="true" style="font-size:17px;margin-right:5px">${icons[k]}</span><span>${n}</span></button>`).join('') }
+function nav(){
+ const items=[['home','Обзор','⌂'],['records','История','▤'],['labs','Анализы','⌁'],['more','Разделы','☷']];
+ $('nav').innerHTML=items.map(([k,n,ic])=>`<button class="${(tab===k||(['treatments','meds','questions'].includes(tab)&&k==='more'))?'on':''}" onclick="go('${k}')"><span class="navicon" aria-hidden="true">${ic}</span><span>${n}</span></button>`).join('');
+}
 function go(t){tab=t;render()}function render(){nav();$('patientHead').textContent=D.patient+' · локальный архив';({home,records,labs,treatments,meds,questions,more})[tab]()}
 function card(title,body){return `<section class="card"><h3>${title}</h3>${body}</section>`}
-function home(){let latest=[...D.records].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];$('app').innerHTML=`<div class="grid"><div class="stat"><b>${D.records.length}</b><span class="muted">Записей в хронологии</span></div><div class="stat"><b>${D.labs.length}</b><span class="muted">Результатов анализов</span></div><div class="stat"><b>${D.treatments.length}</b><span class="muted">Этапов лечения</span></div><div class="stat"><b>${D.qs.filter(x=>!x.done).length}</b><span class="muted">Вопросов врачу</span></div></div>${card('Пациент',`<b>${esc(D.patient)}</b><p>${esc(D.diagnosis)}</p><button class="secondary" onclick="go('more')">Изменить данные пациента</button>`)}${card('Последняя запись',latest?`<b>${fmt(latest.date)} · ${esc(latest.kind)}</b><p>${esc(latest.conclusion)}</p><button class="secondary" onclick="go('records')">Открыть хронологию</button>`:'Записей пока нет')}${card('Контроль данных',`<div class="warning">PIN-код в этой версии блокирует только интерфейс. Данные в браузере не зашифрованы. Не используйте программу как единственное место хранения медицинских документов.</div><p class="muted">Дата формируется по местному времени устройства. Резервную копию рекомендуется создавать после каждого важного изменения.</p>`)}`}
+function home(){
+ let latest=[...D.records].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+ const patient=D.patient?esc(D.patient):'Пациент не указан';
+ $('app').innerHTML=`
+ <section class="hero-panel"><div class="eyebrow">ПЕРСОНАЛЬНЫЙ МЕДИЦИНСКИЙ АРХИВ</div><h2>${patient}</h2><p>${D.diagnosis?esc(D.diagnosis):'Добавьте данные пациента в разделе «Разделы»'}</p></section>
+ <div class="grid">
+  <div class="stat"><b>${D.records.length}</b><span class="muted">Записей в истории</span></div>
+  <div class="stat"><b>${D.labs.length}</b><span class="muted">Результатов анализов</span></div>
+  <div class="stat"><b>${D.treatments.length}</b><span class="muted">Этапов лечения</span></div>
+  <div class="stat"><b>${D.qs.filter(x=>!x.done).length}</b><span class="muted">Вопросов без ответа</span></div>
+ </div>
+ <div class="section-kicker">БЫСТРЫЙ ДОСТУП</div>
+ <div class="quick-grid">
+  <button class="quick-link" onclick="editRecord()"><span class="qicon">＋</span><b>Добавить обследование</b><small>КТ, МРТ, ЭГДС, анализы</small></button>
+  <button class="quick-link" onclick="editLab()"><span class="qicon">⌁</span><b>Добавить анализ</b><small>Показатель и динамика</small></button>
+  <button class="quick-link" onclick="go('treatments')"><span class="qicon">✚</span><b>Лечение</b><small>Курсы и схемы терапии</small></button>
+  <button class="quick-link" onclick="go('questions')"><span class="qicon">☷</span><b>Вопрос врачу</b><small>Подготовка к консультации</small></button>
+ </div>
+ ${card('Последнее событие',latest?`<div class="muted">${fmt(latest.date)} · ${esc(latest.kind)}</div><h3>${esc(latest.conclusion||'Без заключения')}</h3>${latest.place?`<p>${esc(latest.place)}</p>`:''}<button class="secondary" onclick="go('records')">Открыть всю историю</button>`:'<div class="empty">История пока пустая. Добавьте первое обследование или медицинское событие.</div>')}
+ <p class="muted" style="padding:0 4px">Данные сохраняются локально на этом устройстве. Создавайте резервную копию после важных изменений.</p>`;
+}
 function records(){let q=$('searchRecords')?.value||'',f=$('filterRecords')?.value||'';let a=[...D.records].filter(r=>(!f||r.kind===f)&&(!q||[r.kind,r.place,r.doctor,r.conclusion,r.details].join(' ').toLowerCase().includes(q.toLowerCase()))).sort((x,y)=>(y.date||'').localeCompare(x.date||''));$('app').innerHTML=`<div class="row"><button onclick="editRecord()">＋ Добавить запись</button></div><input id="searchRecords" placeholder="Поиск по заключениям, врачам, клиникам" value="${esc(q)}" oninput="records()"><select id="filterRecords" onchange="records()"><option value="">Все типы обследований и событий</option>${TYPES.map(x=>`<option ${f===x?'selected':''}>${x}</option>`).join('')}</select>${a.map(r=>`<article class="card"><div class="muted">${fmt(r.date)} · ${esc(r.kind)}</div><h3>${esc(r.conclusion||'Без заключения')}</h3>${r.place?`<div>${esc(r.place)}</div>`:''}${r.doctor?`<div class="muted">Врач: ${esc(r.doctor)}</div>`:''}${r.details?`<details><summary>Подробности</summary><p>${esc(r.details)}</p></details>`:''}${(r.files||[]).map(x=>`<a class="filelink" href="#" onclick="openFile('${esc(x.k)}');return false">📎 ${esc(x.name)}</a>`).join('')}<div class="actions"><button class="secondary" onclick="editRecord(${r.id})">Изменить</button><button class="danger" onclick="removeItem('records',${r.id})">Удалить</button></div></article>`).join('')||'<div class="empty">Записей не найдено</div>'}`}
 function editRecord(id){let r=D.records.find(x=>x.id===id)||{date:localDate(),kind:'КТ',files:[]};showModal(`<h2>${id?'Изменить запись':'Новая запись'}</h2><label>Дата</label><input id="r_date" type="date" value="${esc(r.date)}"><label>Тип</label><select id="r_kind">${TYPES.map(x=>`<option ${r.kind===x?'selected':''}>${x}</option>`).join('')}</select><label>Клиника / отделение</label><input id="r_place" value="${esc(r.place)}"><label>Врач</label><input id="r_doctor" value="${esc(r.doctor)}"><label>Заключение</label><textarea id="r_conclusion">${esc(r.conclusion)}</textarea><label>Подробности / описание исследования</label><textarea id="r_details">${esc(r.details)}</textarea><label>Прикрепить документы (PDF, фото)</label><input id="r_files" type="file" multiple accept=".pdf,image/*"><div class="actions"><button onclick="saveRecord(${id||0})">Сохранить</button><button class="secondary" onclick="closeModal()">Отмена</button></div>`)}
 async function saveRecord(id){let old=D.records.find(x=>x.id===id),o={id:id||Date.now(),date:$('r_date').value,kind:$('r_kind').value,place:$('r_place').value.trim(),doctor:$('r_doctor').value.trim(),conclusion:$('r_conclusion').value.trim(),details:$('r_details').value.trim(),files:old?.files||[]};if(!o.date){alert('Укажите дату');return}for(let [i,f] of [...$('r_files').files].entries()){let k='f'+Date.now()+i;await filePut(k,f);o.files.push({k,name:f.name})}if(old)Object.assign(old,o);else D.records.push(o);save();closeModal();render()}
@@ -202,7 +300,12 @@ function editMed(id){let x=D.meds.find(z=>z.id===id)||{};showModal(`<h2>Лека
 function saveMed(id){let x={id:id||Date.now(),name:$('m_name').value.trim(),dose:$('m_dose').value.trim(),start:$('m_start').value,end:$('m_end').value,note:$('m_note').value.trim()};if(!x.name){alert('Укажите препарат');return}let old=D.meds.find(z=>z.id===id);if(old)Object.assign(old,x);else D.meds.push(x);save();closeModal();render()}
 function questions(){$('app').innerHTML=`<div class="row"><button onclick="addQuestion()">＋ Добавить вопрос</button></div>${D.qs.map(x=>`<section class="card"><label><input type="checkbox" style="width:auto" ${x.done?'checked':''} onchange="toggleQ(${x.id})"> ${x.done?'Ответ получен':'Ожидает ответа'}</label><p>${esc(x.text)}</p><div class="actions"><button class="secondary" onclick="editQuestion(${x.id})">Изменить</button><button class="danger" onclick="removeItem('qs',${x.id})">Удалить</button></div></section>`).join('')||'<div class="empty">Добавляйте вопросы перед консультацией.</div>'}`}
 function addQuestion(){editQuestion()}function editQuestion(id){let x=D.qs.find(z=>z.id===id)||{};showModal(`<h2>Вопрос врачу</h2><textarea id="q_text">${esc(x.text)}</textarea><div class="actions"><button onclick="saveQuestion(${id||0})">Сохранить</button><button class="secondary" onclick="closeModal()">Отмена</button></div>`)}function saveQuestion(id){let text=$('q_text').value.trim();if(!text)return;let old=D.qs.find(z=>z.id===id);if(old)old.text=text;else D.qs.push({id:Date.now(),text,done:false});save();closeModal();render()}function toggleQ(id){let x=D.qs.find(z=>z.id===id);if(x)x.done=!x.done;save();render()}
-function more(){$('app').innerHTML=`${card('Данные пациента',`<label>ФИО и дата рождения</label><input id="patient" value="${esc(D.patient)}"><label>Диагноз / стадия по документам</label><textarea id="diagnosis">${esc(D.diagnosis)}</textarea><button onclick="savePatient()">Сохранить данные</button>`)}${card('Отчёт для врача',`<p class="muted">Формирует печатную сводку: диагноз, все записи хронологии, анализы, этапы лечения, лекарства и открытые вопросы.</p><button onclick="printReport()">Сформировать / сохранить PDF</button>`)}${card('Резервная копия',`<p class="muted">Экспорт включает все записи и прикреплённые файлы. Сохраните копию в отдельном защищённом месте.</p><div class="row"><button onclick="backup()">Скачать полную копию</button><button class="secondary" onclick="$('restoreFile').click()">Восстановить копию</button><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restore(this)"></div>`)}${card('PIN-код',`<p>PIN ограничивает доступ к интерфейсу, но не шифрует данные.</p><div class="actions"><button class="secondary" onclick="setPin()">${D.pin?'Изменить / убрать PIN':'Установить PIN'}</button><button class="secondary" onclick="lockNow()">Заблокировать сейчас</button></div>`)}${card('Защита и ограничения',`<p>Данные хранятся локально в браузере этого устройства. Очистка данных сайта или смена браузера может удалить доступ к архиву.</p><p><b>PIN не является шифрованием.</b> Не храните единственную копию медицинской информации в этой программе.</p><p>Для настоящей защиты устройства используйте шифрование самого телефона/компьютера и резервные копии в защищённом хранилище.</p>`)}`}
+function more(){$('app').innerHTML=`<div class="section-kicker">РАЗДЕЛЫ МЕДИЦИНСКОГО АРХИВА</div><div class="quick-grid">
+<button class="quick-link" onclick="go('treatments')"><span class="qicon">✚</span><b>Лечение</b><small>Этапы, схемы, переносимость</small></button>
+<button class="quick-link" onclick="go('meds')"><span class="qicon">▥</span><b>Лекарства</b><small>Препараты и дозировки</small></button>
+<button class="quick-link" onclick="go('questions')"><span class="qicon">☷</span><b>Вопросы врачу</b><small>Статус ответов</small></button>
+<button class="quick-link" onclick="go('records')"><span class="qicon">▤</span><b>Документы и события</b><small>Вложения в хронологии</small></button>
+</div>${card('Данные пациента',`<label>ФИО и дата рождения</label><input id="patient" value="${esc(D.patient)}"><label>Диагноз / стадия по документам</label><textarea id="diagnosis">${esc(D.diagnosis)}</textarea><button onclick="savePatient()">Сохранить данные</button>`)}${card('Отчёт для врача',`<p class="muted">Формирует печатную сводку: диагноз, все записи хронологии, анализы, этапы лечения, лекарства и открытые вопросы.</p><button onclick="printReport()">Сформировать / сохранить PDF</button>`)}${card('Резервная копия',`<p class="muted">Экспорт включает все записи и прикреплённые файлы. Сохраните копию в отдельном защищённом месте.</p><div class="row"><button onclick="backup()">Скачать полную копию</button><button class="secondary" onclick="$('restoreFile').click()">Восстановить копию</button><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restore(this)"></div>`)}${card('PIN-код',`<p>PIN ограничивает доступ к интерфейсу, но не шифрует данные.</p><div class="actions"><button class="secondary" onclick="setPin()">${D.pin?'Изменить / убрать PIN':'Установить PIN'}</button><button class="secondary" onclick="lockNow()">Заблокировать сейчас</button></div>`)}${card('Защита и ограничения',`<p>Данные хранятся локально в браузере этого устройства. Очистка данных сайта или смена браузера может удалить доступ к архиву.</p><p><b>PIN не является шифрованием.</b> Не храните единственную копию медицинской информации в этой программе.</p><p>Для настоящей защиты устройства используйте шифрование самого телефона/компьютера и резервные копии в защищённом хранилище.</p>`)}`}
 function savePatient(){D.patient=$('patient').value.trim();D.diagnosis=$('diagnosis').value.trim();save();render()}
 function reportHTML(){let s=`<h1>Медицинская сводка</h1><p><b>${esc(D.patient)}</b></p><p><b>Диагноз:</b> ${esc(D.diagnosis)}</p><p class="muted">Сформировано: ${fmt(localDate())}. Сводка отражает только сведения, внесённые в архив.</p><h2>Хронология</h2>`;[...D.records].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>s+=`<div class="printrow"><p><b>${fmt(x.date)} · ${esc(x.kind)}</b><br>${esc(x.conclusion)}<br>${esc(x.place||'')}${x.doctor?'<br>Врач: '+esc(x.doctor):''}<br>${esc(x.details||'')}</p></div>`);s+='<h2>Анализы</h2>';[...D.labs].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>s+=`<p>${fmt(x.date)} · ${esc(x.name)}: ${esc(x.value)} ${esc(x.unit)}; референс: ${esc(x.ref||'не указан')}</p>`);s+='<h2>Этапы лечения</h2>';D.treatments.forEach(x=>s+=`<p><b>${esc(x.name)}</b> (${fmt(x.start)} — ${fmt(x.end)})<br>${esc(x.regimen)}<br>Ответ: ${esc(x.response)}<br>Переносимость: ${esc(x.side)}</p>`);s+='<h2>Лекарства</h2>';D.meds.forEach(x=>s+=`<p><b>${esc(x.name)}</b> · ${esc(x.dose)} · ${fmt(x.start)} — ${fmt(x.end)}<br>${esc(x.note)}</p>`);s+='<h2>Вопросы без ответа</h2>';D.qs.filter(x=>!x.done).forEach(x=>s+=`<p>• ${esc(x.text)}</p>`);return s}
 function printReport(){$('printArea').innerHTML=reportHTML();window.print()}

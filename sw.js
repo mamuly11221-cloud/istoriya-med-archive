@@ -1,4 +1,4 @@
-const CACHE_NAME = 'istoriya-shell-v4';
+const CACHE_NAME = 'istoriya-shell-v5';
 const APP_FILES = [
   './',
   './index.html',
