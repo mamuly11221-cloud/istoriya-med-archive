@@ -1,323 +1,1480 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b6b5c">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f4c5c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="История болезни">
 <link rel="manifest" href="manifest.webmanifest">
-
 <title>История болезни — медицинский архив</title>
 <style>
+:root {
+  --sidebar-w: 240px;
+  --bg: #f0f4f7;
+  --fg: #1a2b34;
+  --card: #ffffff;
+  --muted: #5a6f7a;
+  --line: #dce4ea;
+  --accent: #0f766e;
+  --accent-hover: #0d5f59;
+  --accent-soft: #e6f4f1;
+  --danger: #b91c1c;
+  --warn: #b45309;
+  --sidebar-bg: #0f3d4a;
+  --sidebar-fg: #c8dde6;
+  --sidebar-active: #14b8a6;
+  --shadow: 0 1px 3px rgba(15,40,55,.06);
+  --radius: 12px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font: 15px/1.5 var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100vh;
+  display: flex;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+a { color: var(--accent); }
 
-:root{
-  color-scheme:light;
-  --bg:#f2f6f7;
-  --fg:#142b31;
-  --card:#ffffff;
-  --muted:#60737a;
-  --line:#dce6e8;
-  --accent:#087b68;
-  --accent-dark:#066454;
-  --soft:#e5f3ef;
-  --danger:#a83232;
-  --shadow:0 8px 26px rgba(20,54,58,.07);
+/* ===== SIDEBAR ===== */
+#sidebar {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  color: var(--sidebar-fg);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: transform .25s ease;
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{
-  margin:0;background:var(--bg);color:var(--fg);
-  font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
-  padding-bottom:calc(145px + env(safe-area-inset-bottom));
+.sidebar-brand {
+  padding: 22px 18px 18px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
 }
-header{
-  position:sticky;top:0;z-index:3;
-  padding:22px 20px 17px;
-  background:linear-gradient(135deg,#fff 0%,#edf7f4 100%);
-  border-bottom:1px solid var(--line);
-  box-shadow:0 3px 14px rgba(20,54,58,.035);
+.sidebar-brand .logo {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--sidebar-active);
+  margin-bottom: 6px;
 }
-h1{font-size:27px;line-height:1.2;letter-spacing:-.6px;margin:0 0 7px;font-weight:780}
-.sub{color:var(--muted);font-size:14px;line-height:1.4}
-main{width:100%;max-width:780px;margin:0 auto;padding:16px 14px 30px}
-.card{
-  background:var(--card);border:1px solid var(--line);border-radius:20px;
-  padding:19px;margin:14px 0;box-shadow:var(--shadow);
+.sidebar-brand h1 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.3;
 }
-.card h3{margin:0 0 13px;font-size:21px;line-height:1.3;letter-spacing:-.25px}
-.card p{margin:9px 0}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stat{
-  background:linear-gradient(145deg,#e7f4f0,#dff0eb);
-  border:1px solid #d6ebe4;border-radius:17px;padding:16px;min-height:100px;
+.sidebar-brand .patient-mini {
+  font-size: 12px;
+  color: #8ba8b5;
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.stat b{display:block;font-size:30px;line-height:1.1;margin-bottom:8px;font-weight:780;color:#123b36}
-.muted{color:var(--muted);font-size:14px;line-height:1.45}
-button,.btn{
-  appearance:none;border:0;border-radius:13px;padding:13px 17px;
-  min-height:50px;background:var(--accent);color:white;
-  font:650 16px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  cursor:pointer;box-shadow:0 3px 8px rgba(8,123,104,.14);
-  touch-action:manipulation;
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 10px;
 }
-button:active{transform:translateY(1px)}
-button.secondary{background:#e8f3f0;color:#174b42;box-shadow:none}
-button.danger{background:#fff0ef;color:var(--danger);box-shadow:none}
-button:disabled{opacity:.5}
-input,select,textarea{
-  display:block;width:100%;min-height:51px;padding:12px 14px;
-  border:1px solid #cbd9dc;border-radius:13px;background:#fff;color:var(--fg);
-  font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  margin:6px 0 13px;outline:none;
+.nav-section {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  color: #6b8a98;
+  padding: 14px 10px 6px;
+  text-transform: uppercase;
 }
-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(8,123,104,.12)}
-textarea{min-height:120px;resize:vertical}
-label{display:block;font-size:15px;font-weight:650;color:#52666d;margin-top:8px}
-nav#nav{
-  position:fixed;left:0;right:0;bottom:0;z-index:10;
-  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:7px;overflow:visible;
-  padding:10px 10px calc(11px + env(safe-area-inset-bottom));
-  background:rgba(255,255,255,.97);backdrop-filter:blur(18px);
-  border-top:1px solid #d8e3e5;
-  box-shadow:0 -8px 28px rgba(20,54,58,.09);
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: var(--sidebar-fg);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  transition: background .15s, color .15s;
 }
-nav#nav button{
-  display:flex;align-items:center;justify-content:center;
-  min-width:0;width:100%;min-height:52px;height:auto;
-  margin:0;padding:8px 4px;border-radius:13px;
-  background:#f0f5f4;color:#536970;box-shadow:none;
-  font-size:14px;line-height:1.15;font-weight:700;
-  white-space:normal;overflow-wrap:anywhere;text-align:center;
+.nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+.nav-item.active {
+  background: rgba(20,184,166,.18);
+  color: #5eead4;
+  font-weight: 600;
 }
-nav#nav button.on{
-  background:linear-gradient(135deg,#0b8873,#08715f);
-  color:#fff;box-shadow:0 4px 12px rgba(8,123,104,.22);
+.nav-item .icon { font-size: 17px; width: 22px; text-align: center; opacity: .9; }
+.nav-item .badge {
+  margin-left: auto;
+  background: rgba(255,255,255,.12);
+  color: #a5d4e0;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  min-width: 20px;
+  text-align: center;
 }
-.entry{border-left:4px solid var(--accent);padding:4px 0 4px 14px;margin:16px 0}
-.entry h4{margin:0 0 5px;font-size:17px}
-.pill{display:inline-block;background:var(--soft);color:#20594f;padding:5px 10px;border-radius:30px;font-size:13px;margin:3px}
-.hidden{display:none!important}
-.modal{position:fixed;inset:0;background:rgba(9,24,28,.58);z-index:20;display:none;overflow:auto;padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
-.modalbox{max-width:650px;margin:16px auto;background:var(--card);border-radius:22px;padding:21px;box-shadow:0 15px 50px rgba(0,0,0,.2)}
-.modalbox h2{font-size:24px;line-height:1.25;margin:0 0 17px}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-.actions button{flex:1;min-width:120px}
-.warning{border-left:4px solid #d59a28;padding:13px 15px;background:#fff7e9;border-radius:10px;color:#4e3c1b;font-size:16px;line-height:1.5}
-.filelink{display:block;margin:8px 0;overflow-wrap:anywhere;font-size:16px}
-canvas{width:100%;max-height:230px}
-.empty{color:var(--muted);text-align:center;padding:30px 16px;font-size:16px}
-details{padding:10px 0}
-summary{font-weight:650;color:var(--accent-dark);padding:7px 0}
-#printArea{display:none}
-@media(min-width:700px){
-  body{padding-bottom:100px}
-  nav#nav{display:flex!important;justify-content:center;gap:8px;padding:10px}
-  nav#nav button{min-width:105px;max-width:145px}
-}
-@media(max-width:370px){
-  body{font-size:16px}
-  header{padding:18px 16px 14px}
-  h1{font-size:24px}
-  main{padding:12px 10px 24px}
-  .card{padding:16px;border-radius:17px}
-  .card h3{font-size:19px}
-  nav#nav{gap:5px;padding-left:7px;padding-right:7px}
-  nav#nav button{font-size:12px;min-height:49px;padding:7px 2px}
-}
-@media(prefers-color-scheme:dark){
-  :root{color-scheme:dark;--bg:#101b1e;--fg:#e9f2f1;--card:#192629;--muted:#a9bcbd;--line:#34484b;--soft:#203b36;--shadow:0 8px 25px rgba(0,0,0,.18)}
-  header{background:linear-gradient(135deg,#192629,#1d3432)}
-  .stat{background:linear-gradient(145deg,#203b36,#1b332f);border-color:#31554d}
-  .stat b{color:#d5f3e9}
-  input,select,textarea{background:#142124;border-color:#3a5053;color:var(--fg)}
-  nav#nav{background:rgba(20,32,35,.97);border-color:#34484b}
-  nav#nav button{background:#263638;color:#c0d0d0}
-  nav#nav button.on{background:#087b68;color:white}
-  button.secondary{background:#263e3a;color:#d9eee8}
-  .warning{background:#3a3020;color:#f4dfb5}
-}
-@media print{
-  body{background:white;color:black;padding:0}
-  header,nav,main,.modal{display:none!important}
-  #printArea{display:block!important;padding:18px;color:black}
-  #printArea h1{font-size:22px}
-  #printArea h2{font-size:17px;border-bottom:1px solid #aaa;margin-top:18px}
-  #printArea p{white-space:pre-wrap}
-  .printrow{break-inside:avoid}
+.nav-item.active .badge { background: rgba(94,234,212,.25); color: #5eead4; }
+.sidebar-footer {
+  padding: 12px 14px 18px;
+  border-top: 1px solid rgba(255,255,255,.08);
+  font-size: 11px;
+  color: #6b8a98;
+  line-height: 1.4;
 }
 
-
-/* ===== REDESIGN 2026: layout and navigation ===== */
-:root{
- --bg:#f4f6f8;--fg:#17212b;--card:#fff;--muted:#667482;--line:#e1e6eb;
- --accent:#176b5b;--accent-dark:#105447;--soft:#e8f3ef;
- --shadow:0 10px 30px rgba(20,35,50,.055);
+/* ===== MAIN ===== */
+#main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
-body{font-size:17px;line-height:1.55;padding-bottom:calc(94px + env(safe-area-inset-bottom));background:#f4f6f8}
-header{position:relative;padding:28px 22px 22px;background:#fff;border:0;border-bottom:1px solid var(--line);box-shadow:none}
-header:before{content:"МЕДИЦИНСКИЙ АРХИВ";display:block;color:#176b5b;font-size:11px;font-weight:800;letter-spacing:1.7px;margin-bottom:10px}
-h1{font-size:30px;letter-spacing:-.8px;font-weight:800}
-.sub{font-size:14px}
-main{max-width:820px;padding:20px 16px 36px}
-.card{border:1px solid #e5e9ed;border-radius:22px;padding:22px;margin:15px 0;box-shadow:0 7px 22px rgba(24,39,55,.045)}
-.card h3{font-size:21px;font-weight:780;margin-bottom:16px}
-.grid{gap:12px}
-.stat{min-height:112px;padding:18px;border:0;border-radius:19px;background:#eaf2f0}
-.stat b{font-size:32px;color:#174e43}
-.muted{font-size:14px}
-button,.btn{min-height:54px;padding:14px 18px;border-radius:15px;font-size:16px;font-weight:700;box-shadow:none}
-button.secondary{background:#edf3f1;color:#174e43}
-button.danger{background:#fff0ef}
-input,select,textarea{min-height:55px;padding:14px 15px;border-radius:14px;font-size:17px}
-textarea{min-height:130px}
-label{font-size:15px;margin-top:12px}
-.entry{padding:8px 0 8px 15px}
-.warning{border-radius:14px;padding:16px;font-size:15px}
-nav#nav{
- position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
- z-index:10;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));
- gap:6px;padding:8px;background:rgba(255,255,255,.97);backdrop-filter:blur(20px);
- border:1px solid #e1e6eb;border-radius:21px;box-shadow:0 8px 32px rgba(15,35,45,.15)
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255,255,255,.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
 }
-nav#nav button{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;
- min-width:0;width:100%;min-height:58px;padding:7px 2px;border-radius:14px;background:transparent;
- color:#65727e;font-size:12px;line-height:1.1;white-space:normal;overflow-wrap:normal}
-nav#nav button .navicon{font-size:19px;line-height:1.1}
-nav#nav button.on{background:#176b5b;color:#fff;box-shadow:none}
-#app>.grid{margin-bottom:16px}
-.hero-panel{background:linear-gradient(135deg,#123f39,#1b7663);color:#fff;border-radius:24px;padding:23px;margin-bottom:16px;box-shadow:0 12px 28px rgba(17,85,70,.16)}
-.hero-panel .eyebrow{font-size:11px;letter-spacing:1.4px;font-weight:800;opacity:.78}
-.hero-panel h2{font-size:25px;line-height:1.25;margin:8px 0 6px}
-.hero-panel p{margin:0;color:rgba(255,255,255,.78);font-size:14px}
-.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:15px 0}
-.quick-link{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;background:#fff;color:#1b2b35;border:1px solid #e3e9ec;border-radius:18px;padding:17px;min-height:105px;box-shadow:0 5px 16px rgba(24,39,55,.04)}
-.quick-link .qicon{font-size:23px;color:#176b5b}
-.quick-link small{font-size:13px;font-weight:500;color:#697783}
-.section-kicker{font-size:12px;font-weight:800;letter-spacing:1.2px;color:#71808b;margin:22px 2px 9px}
-.actions{gap:10px}
-.actions button{min-width:0}
-@media(min-width:700px){
- body{padding-bottom:100px}
- nav#nav{left:50%;right:auto;transform:translateX(-50%);width:min(650px,calc(100% - 32px));bottom:14px}
- nav#nav button{min-width:0;max-width:none}
+.topbar h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.3px;
+  flex: 1;
 }
-@media(max-width:370px){
- main{padding-left:12px;padding-right:12px}
- .card{padding:18px}
- h1{font-size:27px}
- .quick-grid{gap:8px}
- .quick-link{padding:14px}
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  min-height: 36px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--accent);
+  color: #fff;
+  transition: background .15s, transform .1s;
 }
-@media(prefers-color-scheme:dark){
- :root{--bg:#10191d;--fg:#edf3f3;--card:#192529;--muted:#a9b8bd;--line:#34464b;--soft:#223c36;--shadow:0 8px 25px rgba(0,0,0,.2)}
- body{background:#10191d}
- header{background:#172326;border-color:#34464b}
- .card,.quick-link{background:#192529;border-color:#34464b;color:#edf3f3}
- .stat{background:#203a35}.stat b{color:#d5f3e9}
- nav#nav{background:rgba(23,35,38,.97);border-color:#34464b}
- nav#nav button{color:#bdcbce}
- nav#nav button.on{background:#176b5b;color:#fff}
- input,select,textarea{background:#142124;border-color:#3a5053;color:var(--fg)}
- .warning{background:#3a3020;color:#f4dfb5}
+.btn:hover { background: var(--accent-hover); }
+.btn:active { transform: translateY(1px); }
+.btn.secondary {
+  background: #e8eef1;
+  color: #2a3f4a;
+}
+.btn.secondary:hover { background: #dbe4e9; }
+.btn.danger {
+  background: #fef2f2;
+  color: var(--danger);
+}
+.btn.danger:hover { background: #fee2e2; }
+.btn.sm { padding: 5px 10px; min-height: 30px; font-size: 12px; }
+.btn.ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.content {
+  padding: 20px 24px 40px;
+  max-width: 1100px;
+  width: 100%;
 }
 
-</style></head>
+/* ===== CARDS & GRID ===== */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.card-header h3 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.stat-card .label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.stat-card .value {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -.6px;
+  color: #0f3d4a;
+  line-height: 1.1;
+}
+.stat-card .sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.quick-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  text-align: left;
+  transition: border-color .15s, box-shadow .15s;
+  box-shadow: var(--shadow);
+}
+.quick-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(15,118,110,.1);
+}
+.quick-btn .qicon { font-size: 20px; color: var(--accent); }
+.quick-btn b { font-size: 13px; font-weight: 650; }
+.quick-btn small { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+/* ===== TIMELINE ===== */
+.timeline {
+  position: relative;
+  padding-left: 28px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--line);
+}
+.tl-item {
+  position: relative;
+  padding-bottom: 22px;
+}
+.tl-item:last-child { padding-bottom: 0; }
+.tl-dot {
+  position: absolute;
+  left: -23px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.tl-item.kind-lab .tl-dot { background: #0369a1; box-shadow: 0 0 0 2px #0369a1; }
+.tl-item.kind-treat .tl-dot { background: #7c3aed; box-shadow: 0 0 0 2px #7c3aed; }
+.tl-item.kind-op .tl-dot { background: #b91c1c; box-shadow: 0 0 0 2px #b91c1c; }
+.tl-content {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+.tl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.tl-meta .kind {
+  font-weight: 650;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+.tl-content h4 {
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 4px;
+  line-height: 1.35;
+}
+.tl-content p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.tl-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* ===== TABLES ===== */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.data th {
+  text-align: left;
+  padding: 11px 14px;
+  background: #f5f8fa;
+  font-weight: 650;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+table.data td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #eef2f5;
+  vertical-align: middle;
+}
+table.data tr:last-child td { border-bottom: none; }
+table.data tr:hover td { background: #f8fbfc; }
+table.data .num { font-variant-numeric: tabular-nums; font-weight: 600; }
+.ref-ok { color: #047857; }
+.ref-warn { color: var(--warn); }
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ===== FORMS ===== */
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  margin: 10px 0 4px;
+}
+input, select, textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid #c9d5dc;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(15,118,110,.12);
+}
+textarea { min-height: 90px; resize: vertical; }
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+/* ===== MODAL ===== */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 25, 35, .55);
+  z-index: 200;
+  display: none;
+  overflow: auto;
+  padding: 20px 16px;
+}
+.modal.open { display: block; }
+.modalbox {
+  max-width: 560px;
+  margin: 24px auto;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.18);
+}
+.modalbox h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+/* ===== DOCS ===== */
+.doc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.doc-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.doc-card .doc-icon {
+  font-size: 28px;
+  color: var(--accent);
+}
+.doc-card .doc-name {
+  font-size: 13px;
+  font-weight: 600;
+  word-break: break-word;
+  line-height: 1.3;
+}
+.doc-card .doc-meta {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ===== MISC ===== */
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.muted { color: var(--muted); font-size: 13px; }
+.warning {
+  background: #fffbeb;
+  border-left: 3px solid #f59e0b;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #78350f;
+  margin: 12px 0;
+}
+.hidden { display: none !important; }
+#printArea { display: none; }
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  align-items: center;
+}
+.filter-bar input, .filter-bar select {
+  max-width: 280px;
+  min-height: 36px;
+  font-size: 13px;
+}
+.entry-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+.entry-card h4 { font-size: 14px; font-weight: 650; margin-bottom: 4px; }
+.entry-actions { display: flex; gap: 6px; margin-top: 10px; }
+
+/* Mobile overlay */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  z-index: 99;
+}
+.menu-toggle {
+  display: none;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #e8eef1;
+  font-size: 18px;
+}
+
+/* PIN screen */
+#pinScreen {
+  position: fixed;
+  inset: 0;
+  background: #0f3d4a;
+  z-index: 300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+#pinScreen.open { display: flex; }
+.pin-box {
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px 32px;
+  width: min(340px, 92vw);
+  text-align: center;
+}
+.pin-box h2 { font-size: 18px; margin-bottom: 16px; }
+.pin-box input {
+  text-align: center;
+  font-size: 20px;
+  letter-spacing: 6px;
+  margin-bottom: 14px;
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c1418;
+    --fg: #e2eef2;
+    --card: #152025;
+    --muted: #8aa0ab;
+    --line: #2a3c44;
+    --accent: #14b8a6;
+    --accent-hover: #0d9488;
+    --accent-soft: #134e4a;
+    --shadow: 0 1px 3px rgba(0,0,0,.25);
+  }
+  .stat-card .value { color: #5eead4; }
+  .topbar { background: rgba(21,32,37,.94); }
+  .btn.secondary { background: #1e2e35; color: #c5d8e0; }
+  .btn.secondary:hover { background: #263840; }
+  .btn.danger { background: #2a1515; color: #f87171; }
+  input, select, textarea {
+    background: #0f1a1e;
+    border-color: #2a3c44;
+    color: var(--fg);
+  }
+  table.data th { background: #1a282e; }
+  table.data tr:hover td { background: #1a282e; }
+  .warning { background: #2a2110; color: #fcd34d; border-color: #b45309; }
+  .quick-btn:hover { box-shadow: 0 2px 8px rgba(20,184,166,.15); }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .quick-actions { grid-template-columns: repeat(2, 1fr); }
+  .form-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  #sidebar {
+    transform: translateX(-100%);
+  }
+  #sidebar.open { transform: translateX(0); }
+  .sidebar-overlay.open { display: block; }
+  #main { margin-left: 0; }
+  .menu-toggle { display: flex; }
+  .content { padding: 16px 14px 80px; }
+  .topbar { padding: 10px 14px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-card { padding: 12px 14px; }
+  .stat-card .value { font-size: 22px; }
+  .quick-actions { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .doc-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 400px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .doc-grid { grid-template-columns: 1fr; }
+}
+
+@media print {
+  body { background: white; color: black; display: block; }
+  #sidebar, .topbar, .modal, #pinScreen, .menu-toggle { display: none !important; }
+  #main { margin: 0; }
+  #printArea { display: block !important; padding: 20px; color: black; }
+  #printArea h1 { font-size: 20px; }
+  #printArea h2 { font-size: 15px; border-bottom: 1px solid #999; margin-top: 16px; padding-bottom: 4px; }
+  #printArea p { white-space: pre-wrap; font-size: 13px; }
+  .printrow { break-inside: avoid; }
+}
+</style>
+</head>
 <body>
-<header><h1>История болезни</h1><div class="sub" id="patientHead">Медицинский архив · локальное хранение на этом устройстве</div></header>
-<main id="app"></main><nav id="nav"></nav><div id="modal" class="modal"><div class="modalbox" id="modalContent"></div></div><div id="printArea"></div><div id="pinScreen" class="modal"><div class="modalbox"><h2>Введите PIN</h2><input id="pinEntry" type="password" inputmode="numeric" autocomplete="off"><button onclick="unlock()">Открыть архив</button></div></div>
+
+<aside id="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">МЕДИЦИНСКИЙ АРХИВ</div>
+    <h1>История болезни</h1>
+    <div class="patient-mini" id="sidebarPatient">Пациент не указан</div>
+  </div>
+  <nav class="sidebar-nav" id="sidebarNav"></nav>
+  <div class="sidebar-footer">
+    Данные хранятся только на этом устройстве.<br>
+    Регулярно создавайте резервную копию.
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div id="main">
+  <header class="topbar">
+    <button class="menu-toggle" onclick="openSidebar()" aria-label="Меню">☰</button>
+    <h2 id="pageTitle">Обзор</h2>
+    <div class="topbar-actions" id="topbarActions"></div>
+  </header>
+  <div class="content" id="app"></div>
+</div>
+
+<div id="modal" class="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modalbox" id="modalContent"></div>
+</div>
+
+<div id="pinScreen">
+  <div class="pin-box">
+    <h2>Введите PIN-код</h2>
+    <input id="pinEntry" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
+    <button class="btn" style="width:100%" onclick="unlock()">Открыть архив</button>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
 <script>
 'use strict';
-const KEY='istoriya_v2'; let db, D, tab='home';
-const TYPES=['ЭГДС','КТ','МРТ','ПЭТ/КТ','Анализы','Химиотерапия','Лучевая терапия','Операция','Консультация','Госпитализация','Прочее'];
-const TABS=[['home','Обзор'],['records','Хронология'],['labs','Анализы'],['treatments','Лечение'],['meds','Лекарства'],['questions','Вопросы'],['more','Ещё']];
-const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function localDate(){let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
-function fmt(s){if(!s)return '';let p=s.split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:s}
-function seed(){
-  // Пустой шаблон: персональные сведения не публикуются вместе с приложением.
-  return {
-    patient:'',
-    diagnosis:'',
-    records:[],
-    labs:[],
-    meds:[],
-    qs:[],
-    treatments:[],
-    pin:''
-  };
-}
-function normalize(x){x=x||seed();for(let k of ['records','labs','meds','qs','treatments'])if(!Array.isArray(x[k]))x[k]=[];x.patient??='';x.diagnosis??='';x.pin??='';return x}
-function load(){try{let s=localStorage.getItem(KEY);return normalize(s?JSON.parse(s):seed())}catch(e){return seed()}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D));$('patientHead').textContent=D.patient+' · сохранено локально'}catch(e){alert('Не удалось сохранить данные. Экспортируйте резервную копию и освободите место в браузере.')}}
-function initDB(){return new Promise(resolve=>{let q=indexedDB.open('istoriya_files',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>{db=q.result;resolve()};q.onerror=()=>resolve()})}
-function filePut(k,b){return new Promise(r=>{if(!db)return r();let t=db.transaction('f','readwrite');t.objectStore('f').put(b,k);t.oncomplete=r;t.onerror=r})}
-function fileGet(k){return new Promise(r=>{if(!db)return r(null);let q=db.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}
-function fileDel(k){try{db.transaction('f','readwrite').objectStore('f').delete(k)}catch(e){}}
-function showModal(html){$('modalContent').innerHTML=html;$('modal').style.display='block';$('modal').scrollTop=0}function closeModal(){$('modal').style.display='none'}
-function nav(){
- const items=[['home','Обзор','⌂'],['records','История','▤'],['labs','Анализы','⌁'],['more','Разделы','☷']];
- $('nav').innerHTML=items.map(([k,n,ic])=>`<button class="${(tab===k||(['treatments','meds','questions'].includes(tab)&&k==='more'))?'on':''}" onclick="go('${k}')"><span class="navicon" aria-hidden="true">${ic}</span><span>${n}</span></button>`).join('');
-}
-function go(t){tab=t;render()}function render(){nav();$('patientHead').textContent=D.patient+' · локальный архив';({home,records,labs,treatments,meds,questions,more})[tab]()}
-function card(title,body){return `<section class="card"><h3>${title}</h3>${body}</section>`}
-function home(){
- let latest=[...D.records].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
- const patient=D.patient?esc(D.patient):'Пациент не указан';
- $('app').innerHTML=`
- <section class="hero-panel"><div class="eyebrow">ПЕРСОНАЛЬНЫЙ МЕДИЦИНСКИЙ АРХИВ</div><h2>${patient}</h2><p>${D.diagnosis?esc(D.diagnosis):'Добавьте данные пациента в разделе «Разделы»'}</p></section>
- <div class="grid">
-  <div class="stat"><b>${D.records.length}</b><span class="muted">Записей в истории</span></div>
-  <div class="stat"><b>${D.labs.length}</b><span class="muted">Результатов анализов</span></div>
-  <div class="stat"><b>${D.treatments.length}</b><span class="muted">Этапов лечения</span></div>
-  <div class="stat"><b>${D.qs.filter(x=>!x.done).length}</b><span class="muted">Вопросов без ответа</span></div>
- </div>
- <div class="section-kicker">БЫСТРЫЙ ДОСТУП</div>
- <div class="quick-grid">
-  <button class="quick-link" onclick="editRecord()"><span class="qicon">＋</span><b>Добавить обследование</b><small>КТ, МРТ, ЭГДС, анализы</small></button>
-  <button class="quick-link" onclick="editLab()"><span class="qicon">⌁</span><b>Добавить анализ</b><small>Показатель и динамика</small></button>
-  <button class="quick-link" onclick="go('treatments')"><span class="qicon">✚</span><b>Лечение</b><small>Курсы и схемы терапии</small></button>
-  <button class="quick-link" onclick="go('questions')"><span class="qicon">☷</span><b>Вопрос врачу</b><small>Подготовка к консультации</small></button>
- </div>
- ${card('Последнее событие',latest?`<div class="muted">${fmt(latest.date)} · ${esc(latest.kind)}</div><h3>${esc(latest.conclusion||'Без заключения')}</h3>${latest.place?`<p>${esc(latest.place)}</p>`:''}<button class="secondary" onclick="go('records')">Открыть всю историю</button>`:'<div class="empty">История пока пустая. Добавьте первое обследование или медицинское событие.</div>')}
- <p class="muted" style="padding:0 4px">Данные сохраняются локально на этом устройстве. Создавайте резервную копию после важных изменений.</p>`;
-}
-function records(){let q=$('searchRecords')?.value||'',f=$('filterRecords')?.value||'';let a=[...D.records].filter(r=>(!f||r.kind===f)&&(!q||[r.kind,r.place,r.doctor,r.conclusion,r.details].join(' ').toLowerCase().includes(q.toLowerCase()))).sort((x,y)=>(y.date||'').localeCompare(x.date||''));$('app').innerHTML=`<div class="row"><button onclick="editRecord()">＋ Добавить запись</button></div><input id="searchRecords" placeholder="Поиск по заключениям, врачам, клиникам" value="${esc(q)}" oninput="records()"><select id="filterRecords" onchange="records()"><option value="">Все типы обследований и событий</option>${TYPES.map(x=>`<option ${f===x?'selected':''}>${x}</option>`).join('')}</select>${a.map(r=>`<article class="card"><div class="muted">${fmt(r.date)} · ${esc(r.kind)}</div><h3>${esc(r.conclusion||'Без заключения')}</h3>${r.place?`<div>${esc(r.place)}</div>`:''}${r.doctor?`<div class="muted">Врач: ${esc(r.doctor)}</div>`:''}${r.details?`<details><summary>Подробности</summary><p>${esc(r.details)}</p></details>`:''}${(r.files||[]).map(x=>`<a class="filelink" href="#" onclick="openFile('${esc(x.k)}');return false">📎 ${esc(x.name)}</a>`).join('')}<div class="actions"><button class="secondary" onclick="editRecord(${r.id})">Изменить</button><button class="danger" onclick="removeItem('records',${r.id})">Удалить</button></div></article>`).join('')||'<div class="empty">Записей не найдено</div>'}`}
-function editRecord(id){let r=D.records.find(x=>x.id===id)||{date:localDate(),kind:'КТ',files:[]};showModal(`<h2>${id?'Изменить запись':'Новая запись'}</h2><label>Дата</label><input id="r_date" type="date" value="${esc(r.date)}"><label>Тип</label><select id="r_kind">${TYPES.map(x=>`<option ${r.kind===x?'selected':''}>${x}</option>`).join('')}</select><label>Клиника / отделение</label><input id="r_place" value="${esc(r.place)}"><label>Врач</label><input id="r_doctor" value="${esc(r.doctor)}"><label>Заключение</label><textarea id="r_conclusion">${esc(r.conclusion)}</textarea><label>Подробности / описание исследования</label><textarea id="r_details">${esc(r.details)}</textarea><label>Прикрепить документы (PDF, фото)</label><input id="r_files" type="file" multiple accept=".pdf,image/*"><div class="actions"><button onclick="saveRecord(${id||0})">Сохранить</button><button class="secondary" onclick="closeModal()">Отмена</button></div>`)}
-async function saveRecord(id){let old=D.records.find(x=>x.id===id),o={id:id||Date.now(),date:$('r_date').value,kind:$('r_kind').value,place:$('r_place').value.trim(),doctor:$('r_doctor').value.trim(),conclusion:$('r_conclusion').value.trim(),details:$('r_details').value.trim(),files:old?.files||[]};if(!o.date){alert('Укажите дату');return}for(let [i,f] of [...$('r_files').files].entries()){let k='f'+Date.now()+i;await filePut(k,f);o.files.push({k,name:f.name})}if(old)Object.assign(old,o);else D.records.push(o);save();closeModal();render()}
-async function openFile(k){let b=await fileGet(k);if(!b){alert('Файл не найден. Возможно, он отсутствует в резервной копии.');return}let u=URL.createObjectURL(b);window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}
-function removeItem(type,id){if(!confirm('Удалить запись?'))return;let a=D[type].find(x=>x.id===id);(a?.files||[]).forEach(f=>fileDel(f.k));D[type]=D[type].filter(x=>x.id!==id);save();render()}
-function labs(){let names=[...new Set(D.labs.map(x=>x.name))];$('app').innerHTML=`<div class="row"><button onclick="editLab()">＋ Добавить анализ</button></div>${names.map(n=>{let a=D.labs.filter(x=>x.name===n).sort((x,y)=>(x.date||'').localeCompare(y.date||'')),last=a[a.length-1];return `<section class="card"><h3>${esc(n)}</h3><div><b>${esc(last.value)} ${esc(last.unit)}</b> <span class="muted">${fmt(last.date)} · референс: ${esc(last.ref||'не указан')}</span></div>${a.map(x=>`<div class="entry"><b>${fmt(x.date)}:</b> ${esc(x.value)} ${esc(x.unit)} <span class="muted">${x.ref?'(норма '+esc(x.ref)+')':''}</span><div class="actions"><button class="secondary" onclick="editLab(${x.id})">Изменить</button><button class="danger" onclick="removeItem('labs',${x.id})">Удалить</button></div></div>`).join('')}</section>`}).join('')||'<div class="empty">Добавьте результаты анализов. Единицы измерения и референсные интервалы указывайте точно как в лабораторном бланке.</div>'}`}
-function editLab(id){let x=D.labs.find(z=>z.id===id)||{date:localDate()};showModal(`<h2>${id?'Изменить анализ':'Новый анализ'}</h2><label>Дата</label><input id="l_date" type="date" value="${esc(x.date)}"><label>Показатель</label><input id="l_name" list="labnames" value="${esc(x.name)}"><datalist id="labnames">${[...new Set(D.labs.map(z=>z.name))].map(n=>`<option>${esc(n)}</option>`).join('')}</datalist><label>Значение</label><input id="l_value" value="${esc(x.value)}"><label>Единицы измерения</label><input id="l_unit" value="${esc(x.unit)}"><label>Референсный интервал из бланка</label><input id="l_ref" value="${esc(x.ref)}"><div class="actions"><button onclick="saveLab(${id||0})">Сохранить</button><button class="secondary" onclick="closeModal()">Отмена</button></div>`)}
-function saveLab(id){let x={id:id||Date.now(),date:$('l_date').value,name:$('l_name').value.trim(),value:$('l_value').value.trim(),unit:$('l_unit').value.trim(),ref:$('l_ref').value.trim()};if(!x.name||!x.value){alert('Заполните показатель и значение');return}let old=D.labs.find(z=>z.id===id);if(old)Object.assign(old,x);else D.labs.push(x);save();closeModal();render()}
-function treatments(){ $('app').innerHTML=`<div class="row"><button onclick="editTreatment()">＋ Добавить этап лечения</button></div>${[...D.treatments].sort((a,b)=>(b.start||'').localeCompare(a.start||'')).map(x=>`<section class="card"><div class="muted">${fmt(x.start)}${x.end?' — '+fmt(x.end):' — по настоящее время'}</div><h3>${esc(x.name)}</h3><p>${esc(x.regimen)}</p>${x.response?`<p><b>Оценка ответа:</b> ${esc(x.response)}</p>`:''}${x.side?`<p><b>Побочные явления:</b> ${esc(x.side)}</p>`:''}<div class="actions"><button class="secondary" onclick="editTreatment(${x.id})">Изменить</button><button class="danger" onclick="removeItem('treatments',${x.id})">Удалить</button></div></section>`).join('')||'<div class="empty">Отдельно фиксируйте каждый курс, цикл или этап терапии. Не объединяйте разные схемы в одну запись.</div>'}`}
-function editTreatment(id){let x=D.treatments.find(z=>z.id===id)||{};showModal(`<h2>Этап лечения</h2><label>Название / схема</label><input id="t_name" value="${esc(x.name)}" placeholder="Например, XELIRI + бевацизумаб"><label>Дата начала</label><input id="t_start" type="date" value="${esc(x.start||'')}"><label>Дата окончания</label><input id="t_end" type="date" value="${esc(x.end||'')}"><label>Дозы, цикл, расписание, протокол</label><textarea id="t_regimen">${esc(x.regimen)}</textarea><label>Ответ на лечение / оценка врача</label><textarea id="t_response">${esc(x.response)}</textarea><label>Побочные явления и переносимость</label><textarea id="t_side">${esc(x.side)}</textarea><div class="actions"><button onclick="saveTreatment(${id||0})">Сохранить</button><button class="secondary" onclick="closeModal()">Отмена</button></div>`)}
-function saveTreatment(id){let x={id:id||Date.now(),name:$('t_name').value.trim(),start:$('t_start').value,end:$('t_end').value,regimen:$('t_regimen').value.trim(),response:$('t_response').value.trim(),side:$('t_side').value.trim()};if(!x.name){alert('Укажите название схемы');return}let old=D.treatments.find(z=>z.id===id);if(old)Object.assign(old,x);else D.treatments.push(x);save();closeModal();render()}
-function meds(){$('app').innerHTML=`<div class="row"><button onclick="editMed()">＋ Добавить лекарство</button></div>${D.meds.map(x=>`<section class="card"><h3>${esc(x.name)}</h3><p>${esc(x.dose)}</p><div class="muted">${fmt(x.start)}${x.end?' — '+fmt(x.end):' — окончание не указано'}</div>${x.note?`<p>${esc(x.note)}</p>`:''}<div class="actions"><button class="secondary" onclick="editMed(${x.id})">Изменить</button><button class="danger" onclick="removeItem('meds',${x.id})">Удалить</button></div></section>`).join('')||'<div class="empty">Здесь ведётся список препаратов, дозировок и сроков приёма. Назначения сверяйте с врачом.</div>'}`}
-function editMed(id){let x=D.meds.find(z=>z.id===id)||{};showModal(`<h2>Лекарство</h2><label>Препарат</label><input id="m_name" value="${esc(x.name)}"><label>Доза и схема приёма</label><textarea id="m_dose">${esc(x.dose)}</textarea><label>Начало</label><input id="m_start" type="date" value="${esc(x.start||'')}"><label>Окончание</label><input id="m_end" type="date" value="${esc(x.end||'')}"><label>Заметка</label><textarea id="m_note">${esc(x.note)}</textarea><div class="actions"><button onclick="saveMed(${id||0})">Сохранить</button><button class="secondary" onclick="closeModal()">Отмена</button></div>`)}
-function saveMed(id){let x={id:id||Date.now(),name:$('m_name').value.trim(),dose:$('m_dose').value.trim(),start:$('m_start').value,end:$('m_end').value,note:$('m_note').value.trim()};if(!x.name){alert('Укажите препарат');return}let old=D.meds.find(z=>z.id===id);if(old)Object.assign(old,x);else D.meds.push(x);save();closeModal();render()}
-function questions(){$('app').innerHTML=`<div class="row"><button onclick="addQuestion()">＋ Добавить вопрос</button></div>${D.qs.map(x=>`<section class="card"><label><input type="checkbox" style="width:auto" ${x.done?'checked':''} onchange="toggleQ(${x.id})"> ${x.done?'Ответ получен':'Ожидает ответа'}</label><p>${esc(x.text)}</p><div class="actions"><button class="secondary" onclick="editQuestion(${x.id})">Изменить</button><button class="danger" onclick="removeItem('qs',${x.id})">Удалить</button></div></section>`).join('')||'<div class="empty">Добавляйте вопросы перед консультацией.</div>'}`}
-function addQuestion(){editQuestion()}function editQuestion(id){let x=D.qs.find(z=>z.id===id)||{};showModal(`<h2>Вопрос врачу</h2><textarea id="q_text">${esc(x.text)}</textarea><div class="actions"><button onclick="saveQuestion(${id||0})">Сохранить</button><button class="secondary" onclick="closeModal()">Отмена</button></div>`)}function saveQuestion(id){let text=$('q_text').value.trim();if(!text)return;let old=D.qs.find(z=>z.id===id);if(old)old.text=text;else D.qs.push({id:Date.now(),text,done:false});save();closeModal();render()}function toggleQ(id){let x=D.qs.find(z=>z.id===id);if(x)x.done=!x.done;save();render()}
-function more(){$('app').innerHTML=`<div class="section-kicker">РАЗДЕЛЫ МЕДИЦИНСКОГО АРХИВА</div><div class="quick-grid">
-<button class="quick-link" onclick="go('treatments')"><span class="qicon">✚</span><b>Лечение</b><small>Этапы, схемы, переносимость</small></button>
-<button class="quick-link" onclick="go('meds')"><span class="qicon">▥</span><b>Лекарства</b><small>Препараты и дозировки</small></button>
-<button class="quick-link" onclick="go('questions')"><span class="qicon">☷</span><b>Вопросы врачу</b><small>Статус ответов</small></button>
-<button class="quick-link" onclick="go('records')"><span class="qicon">▤</span><b>Документы и события</b><small>Вложения в хронологии</small></button>
-</div>${card('Данные пациента',`<label>ФИО и дата рождения</label><input id="patient" value="${esc(D.patient)}"><label>Диагноз / стадия по документам</label><textarea id="diagnosis">${esc(D.diagnosis)}</textarea><button onclick="savePatient()">Сохранить данные</button>`)}${card('Отчёт для врача',`<p class="muted">Формирует печатную сводку: диагноз, все записи хронологии, анализы, этапы лечения, лекарства и открытые вопросы.</p><button onclick="printReport()">Сформировать / сохранить PDF</button>`)}${card('Резервная копия',`<p class="muted">Экспорт включает все записи и прикреплённые файлы. Сохраните копию в отдельном защищённом месте.</p><div class="row"><button onclick="backup()">Скачать полную копию</button><button class="secondary" onclick="$('restoreFile').click()">Восстановить копию</button><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restore(this)"></div>`)}${card('PIN-код',`<p>PIN ограничивает доступ к интерфейсу, но не шифрует данные.</p><div class="actions"><button class="secondary" onclick="setPin()">${D.pin?'Изменить / убрать PIN':'Установить PIN'}</button><button class="secondary" onclick="lockNow()">Заблокировать сейчас</button></div>`)}${card('Защита и ограничения',`<p>Данные хранятся локально в браузере этого устройства. Очистка данных сайта или смена браузера может удалить доступ к архиву.</p><p><b>PIN не является шифрованием.</b> Не храните единственную копию медицинской информации в этой программе.</p><p>Для настоящей защиты устройства используйте шифрование самого телефона/компьютера и резервные копии в защищённом хранилище.</p>`)}`}
-function savePatient(){D.patient=$('patient').value.trim();D.diagnosis=$('diagnosis').value.trim();save();render()}
-function reportHTML(){let s=`<h1>Медицинская сводка</h1><p><b>${esc(D.patient)}</b></p><p><b>Диагноз:</b> ${esc(D.diagnosis)}</p><p class="muted">Сформировано: ${fmt(localDate())}. Сводка отражает только сведения, внесённые в архив.</p><h2>Хронология</h2>`;[...D.records].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>s+=`<div class="printrow"><p><b>${fmt(x.date)} · ${esc(x.kind)}</b><br>${esc(x.conclusion)}<br>${esc(x.place||'')}${x.doctor?'<br>Врач: '+esc(x.doctor):''}<br>${esc(x.details||'')}</p></div>`);s+='<h2>Анализы</h2>';[...D.labs].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>s+=`<p>${fmt(x.date)} · ${esc(x.name)}: ${esc(x.value)} ${esc(x.unit)}; референс: ${esc(x.ref||'не указан')}</p>`);s+='<h2>Этапы лечения</h2>';D.treatments.forEach(x=>s+=`<p><b>${esc(x.name)}</b> (${fmt(x.start)} — ${fmt(x.end)})<br>${esc(x.regimen)}<br>Ответ: ${esc(x.response)}<br>Переносимость: ${esc(x.side)}</p>`);s+='<h2>Лекарства</h2>';D.meds.forEach(x=>s+=`<p><b>${esc(x.name)}</b> · ${esc(x.dose)} · ${fmt(x.start)} — ${fmt(x.end)}<br>${esc(x.note)}</p>`);s+='<h2>Вопросы без ответа</h2>';D.qs.filter(x=>!x.done).forEach(x=>s+=`<p>• ${esc(x.text)}</p>`);return s}
-function printReport(){$('printArea').innerHTML=reportHTML();window.print()}
-function setPin(){let p=prompt('Новый PIN-код. Оставьте поле пустым, чтобы убрать PIN:','');if(p===null)return;if(p&&!/^\d{4,12}$/.test(p)){alert('PIN должен содержать от 4 до 12 цифр');return}D.pin=p;save();render()}
-function lockNow(){if(!D.pin){alert('Сначала установите PIN-код');return}$('pinEntry').value='';$('pinScreen').style.display='block'}
-function unlock(){if($('pinEntry').value===D.pin){$('pinScreen').style.display='none'}else{alert('Неверный PIN');$('pinEntry').value=''}}
-async function backup(){let files={};for(let r of D.records)for(let f of (r.files||[])){let b=await fileGet(f.k);if(b)files[f.k]=await new Promise(ok=>{let rd=new FileReader();rd.onload=()=>ok(rd.result);rd.readAsDataURL(b)})}let blob=new Blob([JSON.stringify({format:'istoriya-backup-v3',D,files},null,2)],{type:'application/json'});download(`istoriya_backup_${localDate()}.json`,blob)}
-function download(name,blob){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
-async function restore(inp){let f=inp.files[0];if(!f)return;try{let o=JSON.parse(await f.text()),d=o.D||o;if(!d.records)throw Error('bad');if(!confirm('Заменить текущий архив данными из резервной копии?'))return;D=normalize(d);for(let [k,v] of Object.entries(o.files||{})){let b=await (await fetch(v)).blob();await filePut(k,b)}save();alert('Резервная копия восстановлена');render()}catch(e){alert('Не удалось прочитать копию. Проверьте, что выбран JSON-файл резервной копии этой программы.')}finally{inp.value=''}}
-(async()=>{await initDB();D=load();save();render();if(D.pin){$('pinScreen').style.display='block'}})();
+const KEY = 'istoriya_v2';
+let db, D, tab = 'home';
 
-// Установка PWA: оболочка кэшируется, медицинские записи остаются в локальном хранилище браузера.
+const TYPES = ['ЭГДС','КТ','МРТ','ПЭТ/КТ','Анализы','Химиотерапия','Лучевая терапия','Операция','Консультация','Госпитализация','Прочее'];
+
+const NAV = [
+  { section: 'Основное' },
+  { id: 'home', label: 'Обзор', icon: '⌂' },
+  { id: 'timeline', label: 'Хронология', icon: '▤' },
+  { id: 'labs', label: 'Анализы', icon: '⌁' },
+  { id: 'docs', label: 'Документы', icon: '📎' },
+  { section: 'Терапия' },
+  { id: 'treatments', label: 'Лечение', icon: '✚' },
+  { id: 'meds', label: 'Лекарства', icon: '▥' },
+  { id: 'questions', label: 'Вопросы врачу', icon: '☷' },
+  { section: 'Система' },
+  { id: 'settings', label: 'Настройки', icon: '⚙' },
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function localDate() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+function fmt(s) {
+  if (!s) return '';
+  const p = s.split('-');
+  return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : s;
+}
+
+function seed() {
+  return { patient: '', diagnosis: '', records: [], labs: [], meds: [], qs: [], treatments: [], pin: '' };
+}
+function normalize(x) {
+  x = x || seed();
+  for (const k of ['records','labs','meds','qs','treatments']) if (!Array.isArray(x[k])) x[k] = [];
+  x.patient ??= ''; x.diagnosis ??= ''; x.pin ??= '';
+  return x;
+}
+function load() {
+  try {
+    const s = localStorage.getItem(KEY);
+    return normalize(s ? JSON.parse(s) : seed());
+  } catch { return seed(); }
+}
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(D));
+    updatePatientLabels();
+  } catch {
+    alert('Не удалось сохранить данные. Экспортируйте резервную копию и освободите место.');
+  }
+}
+function updatePatientLabels() {
+  const name = D.patient || 'Пациент не указан';
+  $('sidebarPatient').textContent = name;
+}
+
+function initDB() {
+  return new Promise(resolve => {
+    const q = indexedDB.open('istoriya_files', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('f');
+    q.onsuccess = () => { db = q.result; resolve(); };
+    q.onerror = () => resolve();
+  });
+}
+function filePut(k, b) {
+  return new Promise(r => {
+    if (!db) return r();
+    const t = db.transaction('f', 'readwrite');
+    t.objectStore('f').put(b, k);
+    t.oncomplete = r; t.onerror = r;
+  });
+}
+function fileGet(k) {
+  return new Promise(r => {
+    if (!db) return r(null);
+    const q = db.transaction('f').objectStore('f').get(k);
+    q.onsuccess = () => r(q.result);
+    q.onerror = () => r(null);
+  });
+}
+function fileDel(k) {
+  try { db.transaction('f', 'readwrite').objectStore('f').delete(k); } catch {}
+}
+
+function openSidebar() {
+  $('sidebar').classList.add('open');
+  $('sidebarOverlay').classList.add('open');
+}
+function closeSidebar() {
+  $('sidebar').classList.remove('open');
+  $('sidebarOverlay').classList.remove('open');
+}
+
+function showModal(html) {
+  $('modalContent').innerHTML = html;
+  $('modal').classList.add('open');
+  $('modal').scrollTop = 0;
+}
+function closeModal() {
+  $('modal').classList.remove('open');
+}
+
+function renderNav() {
+  const openQs = D.qs.filter(x => !x.done).length;
+  let html = '';
+  for (const item of NAV) {
+    if (item.section) {
+      html += `<div class="nav-section">${item.section}</div>`;
+      continue;
+    }
+    const active = tab === item.id ? 'active' : '';
+    let badge = '';
+    if (item.id === 'questions' && openQs) badge = `<span class="badge">${openQs}</span>`;
+    if (item.id === 'timeline' && D.records.length) badge = `<span class="badge">${D.records.length}</span>`;
+    if (item.id === 'labs' && D.labs.length) badge = `<span class="badge">${D.labs.length}</span>`;
+    if (item.id === 'docs') {
+      const n = countDocs();
+      if (n) badge = `<span class="badge">${n}</span>`;
+    }
+    html += `<button class="nav-item ${active}" onclick="go('${item.id}')"><span class="icon">${item.icon}</span><span>${item.label}</span>${badge}</button>`;
+  }
+  $('sidebarNav').innerHTML = html;
+}
+
+function countDocs() {
+  let n = 0;
+  for (const r of D.records) n += (r.files || []).length;
+  return n;
+}
+
+function go(t) {
+  tab = t;
+  closeSidebar();
+  render();
+}
+
+function render() {
+  renderNav();
+  updatePatientLabels();
+  const titles = {
+    home: 'Обзор',
+    timeline: 'Хронология обследований',
+    labs: 'Результаты анализов',
+    docs: 'Архив документов',
+    treatments: 'Этапы лечения',
+    meds: 'Лекарства',
+    questions: 'Вопросы врачу',
+    settings: 'Настройки и данные'
+  };
+  $('pageTitle').textContent = titles[tab] || 'Архив';
+  const actions = {
+    home: '',
+    timeline: '<button class="btn" onclick="editRecord()">＋ Запись</button>',
+    labs: '<button class="btn" onclick="editLab()">＋ Анализ</button>',
+    docs: '',
+    treatments: '<button class="btn" onclick="editTreatment()">＋ Этап</button>',
+    meds: '<button class="btn" onclick="editMed()">＋ Препарат</button>',
+    questions: '<button class="btn" onclick="editQuestion()">＋ Вопрос</button>',
+    settings: ''
+  };
+  $('topbarActions').innerHTML = actions[tab] || '';
+  ({ home, timeline, labs, docs, treatments, meds, questions, settings })[tab]();
+}
+
+/* ===== HOME ===== */
+function home() {
+  const latest = [...D.records].sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
+  const openQs = D.qs.filter(x => !x.done).length;
+  const patient = D.patient ? esc(D.patient) : 'Пациент не указан';
+  const diag = D.diagnosis ? esc(D.diagnosis) : 'Диагноз не указан — добавьте в Настройках';
+
+  $('app').innerHTML = `
+    <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#0f3d4a,#0f766e);color:#fff;border:0">
+      <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;opacity:.75;margin-bottom:6px">ПЕРСОНАЛЬНЫЙ АРХИВ</div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:4px">${patient}</div>
+      <div style="font-size:13px;opacity:.85">${diag}</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="label">Записей</div><div class="value">${D.records.length}</div><div class="sub">хронология</div></div>
+      <div class="stat-card"><div class="label">Анализов</div><div class="value">${D.labs.length}</div><div class="sub">результатов</div></div>
+      <div class="stat-card"><div class="label">Этапов лечения</div><div class="value">${D.treatments.length}</div><div class="sub">схем</div></div>
+      <div class="stat-card"><div class="label">Открытых вопросов</div><div class="value">${openQs}</div><div class="sub">к врачу</div></div>
+    </div>
+
+    <div class="quick-actions">
+      <button class="quick-btn" onclick="editRecord()"><span class="qicon">＋</span><b>Обследование</b><small>КТ, МРТ, ЭГДС…</small></button>
+      <button class="quick-btn" onclick="editLab()"><span class="qicon">⌁</span><b>Анализ</b><small>Показатель и динамика</small></button>
+      <button class="quick-btn" onclick="go('treatments')"><span class="qicon">✚</span><b>Лечение</b><small>Курсы и схемы</small></button>
+      <button class="quick-btn" onclick="go('questions')"><span class="qicon">☷</span><b>Вопрос</b><small>К консультации</small></button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Последнее событие</h3>
+        ${latest ? '<button class="btn sm secondary" onclick="go(\'timeline\')">Вся хронология</button>' : ''}
+      </div>
+      ${latest ? `
+        <div class="tl-meta">
+          <span class="kind">${esc(latest.kind)}</span>
+          <span>${fmt(latest.date)}</span>
+          ${latest.place ? `<span>${esc(latest.place)}</span>` : ''}
+        </div>
+        <h4 style="font-size:15px;margin:6px 0 4px">${esc(latest.conclusion || 'Без заключения')}</h4>
+        ${latest.doctor ? `<div class="muted">Врач: ${esc(latest.doctor)}</div>` : ''}
+      ` : '<div class="empty">История пуста. Добавьте первое обследование.</div>'}
+    </div>
+
+    <p class="muted" style="margin-top:8px">Данные сохраняются локально. Создавайте резервную копию после важных изменений.</p>
+  `;
+}
+
+/* ===== TIMELINE ===== */
+function timeline() {
+  const q = $('searchTl')?.value || '';
+  const f = $('filterTl')?.value || '';
+  let list = [...D.records]
+    .filter(r => (!f || r.kind === f) && (!q || [r.kind, r.place, r.doctor, r.conclusion, r.details].join(' ').toLowerCase().includes(q.toLowerCase())))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+  let html = `
+    <div class="filter-bar">
+      <input id="searchTl" placeholder="Поиск по заключениям, врачам, клиникам…" value="${esc(q)}" oninput="timeline()">
+      <select id="filterTl" onchange="timeline()">
+        <option value="">Все типы</option>
+        ${TYPES.map(x => `<option ${f === x ? 'selected' : ''}>${x}</option>`).join('')}
+      </select>
+    </div>
+  `;
+
+  if (!list.length) {
+    html += '<div class="empty">Записей не найдено. Добавьте обследование или измените фильтр.</div>';
+  } else {
+    html += '<div class="timeline">';
+    for (const r of list) {
+      let cls = '';
+      if (['КТ','МРТ','ПЭТ/КТ','ЭГДС'].includes(r.kind)) cls = 'kind-lab';
+      else if (['Химиотерапия','Лучевая терапия'].includes(r.kind)) cls = 'kind-treat';
+      else if (r.kind === 'Операция') cls = 'kind-op';
+      const files = (r.files || []).map(x =>
+        `<a href="#" onclick="openFile('${esc(x.k)}');return false" style="font-size:12px;margin-right:8px">📎 ${esc(x.name)}</a>`
+      ).join('');
+      html += `
+        <div class="tl-item ${cls}">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <div class="tl-meta">
+              <span class="kind">${esc(r.kind)}</span>
+              <span>${fmt(r.date)}</span>
+              ${r.place ? `<span>${esc(r.place)}</span>` : ''}
+              ${r.doctor ? `<span>врач: ${esc(r.doctor)}</span>` : ''}
+            </div>
+            <h4>${esc(r.conclusion || 'Без заключения')}</h4>
+            ${r.details ? `<p>${esc(r.details)}</p>` : ''}
+            ${files ? `<div style="margin-top:8px">${files}</div>` : ''}
+            <div class="tl-actions">
+              <button class="btn sm secondary" onclick="editRecord(${r.id})">Изменить</button>
+              <button class="btn sm danger" onclick="removeItem('records',${r.id})">Удалить</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    html += '</div>';
+  }
+  $('app').innerHTML = html;
+}
+
+function editRecord(id) {
+  const r = D.records.find(x => x.id === id) || { date: localDate(), kind: 'КТ', files: [] };
+  showModal(`
+    <h2>${id ? 'Изменить запись' : 'Новая запись'}</h2>
+    <div class="form-row">
+      <div><label>Дата</label><input id="r_date" type="date" value="${esc(r.date)}"></div>
+      <div><label>Тип</label><select id="r_kind">${TYPES.map(x => `<option ${r.kind === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+    </div>
+    <label>Клиника / отделение</label><input id="r_place" value="${esc(r.place)}">
+    <label>Врач</label><input id="r_doctor" value="${esc(r.doctor)}">
+    <label>Заключение</label><textarea id="r_conclusion">${esc(r.conclusion)}</textarea>
+    <label>Подробности</label><textarea id="r_details">${esc(r.details)}</textarea>
+    <label>Прикрепить документы (PDF, фото)</label><input id="r_files" type="file" multiple accept=".pdf,image/*">
+    <div class="form-actions">
+      <button class="btn" onclick="saveRecord(${id || 0})">Сохранить</button>
+      <button class="btn secondary" onclick="closeModal()">Отмена</button>
+    </div>
+  `);
+}
+async function saveRecord(id) {
+  const old = D.records.find(x => x.id === id);
+  const o = {
+    id: id || Date.now(),
+    date: $('r_date').value,
+    kind: $('r_kind').value,
+    place: $('r_place').value.trim(),
+    doctor: $('r_doctor').value.trim(),
+    conclusion: $('r_conclusion').value.trim(),
+    details: $('r_details').value.trim(),
+    files: old?.files || []
+  };
+  if (!o.date) { alert('Укажите дату'); return; }
+  for (const [i, f] of [...$('r_files').files].entries()) {
+    const k = 'f' + Date.now() + i;
+    await filePut(k, f);
+    o.files.push({ k, name: f.name });
+  }
+  if (old) Object.assign(old, o);
+  else D.records.push(o);
+  save(); closeModal(); render();
+}
+async function openFile(k) {
+  const b = await fileGet(k);
+  if (!b) { alert('Файл не найден. Возможно, он отсутствует в резервной копии.'); return; }
+  const u = URL.createObjectURL(b);
+  window.open(u, '_blank');
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+function removeItem(type, id) {
+  if (!confirm('Удалить запись?')) return;
+  const a = D[type].find(x => x.id === id);
+  (a?.files || []).forEach(f => fileDel(f.k));
+  D[type] = D[type].filter(x => x.id !== id);
+  save(); render();
+}
+
+/* ===== LABS (table) ===== */
+function labs() {
+  if (!D.labs.length) {
+    $('app').innerHTML = '<div class="empty">Добавьте результаты анализов. Указывайте единицы и референсные интервалы точно по бланку.</div>';
+    return;
+  }
+
+  // Group by name for summary, but show full chronological table
+  const sorted = [...D.labs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const names = [...new Set(D.labs.map(x => x.name))];
+
+  let html = `
+    <div class="filter-bar">
+      <select id="labFilter" onchange="labs()">
+        <option value="">Все показатели</option>
+        ${names.map(n => `<option ${($('labFilter')?.value || '') === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Дата</th>
+            <th>Показатель</th>
+            <th>Значение</th>
+            <th>Ед.</th>
+            <th>Референс</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+  const filter = $('labFilter')?.value || '';
+  for (const x of sorted) {
+    if (filter && x.name !== filter) continue;
+    html += `
+      <tr>
+        <td>${fmt(x.date)}</td>
+        <td><strong>${esc(x.name)}</strong></td>
+        <td class="num">${esc(x.value)}</td>
+        <td>${esc(x.unit)}</td>
+        <td class="muted">${esc(x.ref || '—')}</td>
+        <td style="white-space:nowrap">
+          <button class="btn sm secondary" onclick="editLab(${x.id})">Изм.</button>
+          <button class="btn sm danger" onclick="removeItem('labs',${x.id})">×</button>
+        </td>
+      </tr>
+    `;
+  }
+  html += '</tbody></table></div>';
+
+  // Quick latest values per indicator
+  html += '<div style="margin-top:20px"><div class="card-header"><h3 style="font-size:14px">Последние значения по показателям</h3></div>';
+  html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">';
+  for (const n of names) {
+    const series = D.labs.filter(x => x.name === n).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    const last = series[series.length - 1];
+    html += `
+      <div class="entry-card" style="margin:0">
+        <div class="muted" style="font-size:11px">${esc(n)}</div>
+        <div style="font-size:18px;font-weight:700;margin:4px 0">${esc(last.value)} <span style="font-size:12px;font-weight:500;color:var(--muted)">${esc(last.unit)}</span></div>
+        <div class="muted" style="font-size:11px">${fmt(last.date)}${last.ref ? ' · норма ' + esc(last.ref) : ''}</div>
+      </div>
+    `;
+  }
+  html += '</div></div>';
+
+  $('app').innerHTML = html;
+}
+
+function editLab(id) {
+  const x = D.labs.find(z => z.id === id) || { date: localDate() };
+  showModal(`
+    <h2>${id ? 'Изменить анализ' : 'Новый анализ'}</h2>
+    <div class="form-row">
+      <div><label>Дата</label><input id="l_date" type="date" value="${esc(x.date)}"></div>
+      <div><label>Показатель</label><input id="l_name" list="labnames" value="${esc(x.name)}"><datalist id="labnames">${[...new Set(D.labs.map(z => z.name))].map(n => `<option>${esc(n)}</option>`).join('')}</datalist></div>
+    </div>
+    <div class="form-row">
+      <div><label>Значение</label><input id="l_value" value="${esc(x.value)}"></div>
+      <div><label>Единицы</label><input id="l_unit" value="${esc(x.unit)}"></div>
+    </div>
+    <label>Референсный интервал</label><input id="l_ref" value="${esc(x.ref)}">
+    <div class="form-actions">
+      <button class="btn" onclick="saveLab(${id || 0})">Сохранить</button>
+      <button class="btn secondary" onclick="closeModal()">Отмена</button>
+    </div>
+  `);
+}
+function saveLab(id) {
+  const x = {
+    id: id || Date.now(),
+    date: $('l_date').value,
+    name: $('l_name').value.trim(),
+    value: $('l_value').value.trim(),
+    unit: $('l_unit').value.trim(),
+    ref: $('l_ref').value.trim()
+  };
+  if (!x.name || !x.value) { alert('Заполните показатель и значение'); return; }
+  const old = D.labs.find(z => z.id === id);
+  if (old) Object.assign(old, x);
+  else D.labs.push(x);
+  save(); closeModal(); render();
+}
+
+/* ===== DOCUMENTS ARCHIVE ===== */
+function docs() {
+  const all = [];
+  for (const r of D.records) {
+    for (const f of (r.files || [])) {
+      all.push({ ...f, date: r.date, kind: r.kind, conclusion: r.conclusion, recordId: r.id });
+    }
+  }
+  all.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+  if (!all.length) {
+    $('app').innerHTML = `
+      <div class="empty">
+        Прикреплённых документов пока нет.<br>
+        Добавляйте PDF и фото при создании записей в хронологии.
+      </div>
+    `;
+    return;
+  }
+
+  let html = `<div class="muted" style="margin-bottom:14px">${all.length} файл(ов) из записей хронологии</div><div class="doc-grid">`;
+  for (const d of all) {
+    const isPdf = (d.name || '').toLowerCase().endsWith('.pdf');
+    html += `
+      <div class="doc-card">
+        <div class="doc-icon">${isPdf ? '📄' : '🖼'}</div>
+        <div class="doc-name">${esc(d.name)}</div>
+        <div class="doc-meta">${fmt(d.date)} · ${esc(d.kind)}</div>
+        ${d.conclusion ? `<div class="doc-meta" style="opacity:.8">${esc(d.conclusion).slice(0, 60)}${d.conclusion.length > 60 ? '…' : ''}</div>` : ''}
+        <div style="margin-top:auto;padding-top:8px">
+          <button class="btn sm" onclick="openFile('${esc(d.k)}')">Открыть</button>
+        </div>
+      </div>
+    `;
+  }
+  html += '</div>';
+  $('app').innerHTML = html;
+}
+
+/* ===== TREATMENTS ===== */
+function treatments() {
+  const list = [...D.treatments].sort((a, b) => (b.start || '').localeCompare(a.start || ''));
+  if (!list.length) {
+    $('app').innerHTML = '<div class="empty">Фиксируйте каждый курс, цикл или этап терапии отдельно.</div>';
+    return;
+  }
+  let html = '';
+  for (const x of list) {
+    html += `
+      <div class="entry-card">
+        <div class="muted" style="font-size:12px;margin-bottom:4px">${fmt(x.start)}${x.end ? ' — ' + fmt(x.end) : ' — по настоящее время'}</div>
+        <h4>${esc(x.name)}</h4>
+        ${x.regimen ? `<p class="muted" style="margin-top:4px">${esc(x.regimen)}</p>` : ''}
+        ${x.response ? `<p style="margin-top:6px;font-size:13px"><b>Ответ:</b> ${esc(x.response)}</p>` : ''}
+        ${x.side ? `<p style="margin-top:4px;font-size:13px"><b>Переносимость:</b> ${esc(x.side)}</p>` : ''}
+        <div class="entry-actions">
+          <button class="btn sm secondary" onclick="editTreatment(${x.id})">Изменить</button>
+          <button class="btn sm danger" onclick="removeItem('treatments',${x.id})">Удалить</button>
+        </div>
+      </div>
+    `;
+  }
+  $('app').innerHTML = html;
+}
+function editTreatment(id) {
+  const x = D.treatments.find(z => z.id === id) || {};
+  showModal(`
+    <h2>Этап лечения</h2>
+    <label>Название / схема</label><input id="t_name" value="${esc(x.name)}" placeholder="Например, XELIRI + бевацизумаб">
+    <div class="form-row">
+      <div><label>Начало</label><input id="t_start" type="date" value="${esc(x.start || '')}"></div>
+      <div><label>Окончание</label><input id="t_end" type="date" value="${esc(x.end || '')}"></div>
+    </div>
+    <label>Дозы, цикл, протокол</label><textarea id="t_regimen">${esc(x.regimen)}</textarea>
+    <label>Ответ на лечение</label><textarea id="t_response">${esc(x.response)}</textarea>
+    <label>Побочные явления</label><textarea id="t_side">${esc(x.side)}</textarea>
+    <div class="form-actions">
+      <button class="btn" onclick="saveTreatment(${id || 0})">Сохранить</button>
+      <button class="btn secondary" onclick="closeModal()">Отмена</button>
+    </div>
+  `);
+}
+function saveTreatment(id) {
+  const x = {
+    id: id || Date.now(),
+    name: $('t_name').value.trim(),
+    start: $('t_start').value,
+    end: $('t_end').value,
+    regimen: $('t_regimen').value.trim(),
+    response: $('t_response').value.trim(),
+    side: $('t_side').value.trim()
+  };
+  if (!x.name) { alert('Укажите название схемы'); return; }
+  const old = D.treatments.find(z => z.id === id);
+  if (old) Object.assign(old, x);
+  else D.treatments.push(x);
+  save(); closeModal(); render();
+}
+
+/* ===== MEDS ===== */
+function meds() {
+  if (!D.meds.length) {
+    $('app').innerHTML = '<div class="empty">Список препаратов, дозировок и сроков приёма. Сверяйте назначения с врачом.</div>';
+    return;
+  }
+  let html = '';
+  for (const x of D.meds) {
+    html += `
+      <div class="entry-card">
+        <h4>${esc(x.name)}</h4>
+        <p style="font-size:13px;margin-top:4px">${esc(x.dose)}</p>
+        <div class="muted" style="font-size:12px;margin-top:6px">${fmt(x.start)}${x.end ? ' — ' + fmt(x.end) : ' — окончание не указано'}</div>
+        ${x.note ? `<p class="muted" style="margin-top:4px;font-size:13px">${esc(x.note)}</p>` : ''}
+        <div class="entry-actions">
+          <button class="btn sm secondary" onclick="editMed(${x.id})">Изменить</button>
+          <button class="btn sm danger" onclick="removeItem('meds',${x.id})">Удалить</button>
+        </div>
+      </div>
+    `;
+  }
+  $('app').innerHTML = html;
+}
+function editMed(id) {
+  const x = D.meds.find(z => z.id === id) || {};
+  showModal(`
+    <h2>Лекарство</h2>
+    <label>Препарат</label><input id="m_name" value="${esc(x.name)}">
+    <label>Доза и схема</label><textarea id="m_dose">${esc(x.dose)}</textarea>
+    <div class="form-row">
+      <div><label>Начало</label><input id="m_start" type="date" value="${esc(x.start || '')}"></div>
+      <div><label>Окончание</label><input id="m_end" type="date" value="${esc(x.end || '')}"></div>
+    </div>
+    <label>Заметка</label><textarea id="m_note">${esc(x.note)}</textarea>
+    <div class="form-actions">
+      <button class="btn" onclick="saveMed(${id || 0})">Сохранить</button>
+      <button class="btn secondary" onclick="closeModal()">Отмена</button>
+    </div>
+  `);
+}
+function saveMed(id) {
+  const x = {
+    id: id || Date.now(),
+    name: $('m_name').value.trim(),
+    dose: $('m_dose').value.trim(),
+    start: $('m_start').value,
+    end: $('m_end').value,
+    note: $('m_note').value.trim()
+  };
+  if (!x.name) { alert('Укажите препарат'); return; }
+  const old = D.meds.find(z => z.id === id);
+  if (old) Object.assign(old, x);
+  else D.meds.push(x);
+  save(); closeModal(); render();
+}
+
+/* ===== QUESTIONS ===== */
+function questions() {
+  if (!D.qs.length) {
+    $('app').innerHTML = '<div class="empty">Добавляйте вопросы перед консультацией, чтобы ничего не забыть.</div>';
+    return;
+  }
+  let html = '';
+  for (const x of D.qs) {
+    html += `
+      <div class="entry-card">
+        <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer">
+          <input type="checkbox" style="width:auto;min-height:0" ${x.done ? 'checked' : ''} onchange="toggleQ(${x.id})">
+          <span style="font-size:12px;font-weight:600;color:${x.done ? 'var(--muted)' : 'var(--accent)'}">${x.done ? 'Ответ получен' : 'Ожидает ответа'}</span>
+        </label>
+        <p style="margin-top:8px;font-size:14px;${x.done ? 'opacity:.6;text-decoration:line-through' : ''}">${esc(x.text)}</p>
+        <div class="entry-actions">
+          <button class="btn sm secondary" onclick="editQuestion(${x.id})">Изменить</button>
+          <button class="btn sm danger" onclick="removeItem('qs',${x.id})">Удалить</button>
+        </div>
+      </div>
+    `;
+  }
+  $('app').innerHTML = html;
+}
+function editQuestion(id) {
+  const x = D.qs.find(z => z.id === id) || {};
+  showModal(`
+    <h2>Вопрос врачу</h2>
+    <textarea id="q_text" style="min-height:120px">${esc(x.text)}</textarea>
+    <div class="form-actions">
+      <button class="btn" onclick="saveQuestion(${id || 0})">Сохранить</button>
+      <button class="btn secondary" onclick="closeModal()">Отмена</button>
+    </div>
+  `);
+}
+function saveQuestion(id) {
+  const text = $('q_text').value.trim();
+  if (!text) return;
+  const old = D.qs.find(z => z.id === id);
+  if (old) old.text = text;
+  else D.qs.push({ id: Date.now(), text, done: false });
+  save(); closeModal(); render();
+}
+function toggleQ(id) {
+  const x = D.qs.find(z => z.id === id);
+  if (x) x.done = !x.done;
+  save(); render();
+}
+
+/* ===== SETTINGS ===== */
+function settings() {
+  $('app').innerHTML = `
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:12px">Данные пациента</h3>
+      <label>ФИО и дата рождения</label>
+      <input id="patient" value="${esc(D.patient)}">
+      <label>Диагноз / стадия (по документам)</label>
+      <textarea id="diagnosis">${esc(D.diagnosis)}</textarea>
+      <div class="form-actions">
+        <button class="btn" onclick="savePatient()">Сохранить</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:8px">Отчёт для врача</h3>
+      <p class="muted" style="margin-bottom:12px">Печатная сводка: диагноз, хронология, анализы, лечение, лекарства и открытые вопросы.</p>
+      <button class="btn secondary" onclick="printReport()">Сформировать / PDF</button>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:8px">Резервная копия</h3>
+      <p class="muted" style="margin-bottom:12px">Экспорт включает все записи и прикреплённые файлы. Храните копию в защищённом месте.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="backup()">Скачать копию</button>
+        <button class="btn secondary" onclick="$('restoreFile').click()">Восстановить</button>
+        <input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restore(this)">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:8px">PIN-код</h3>
+      <p class="muted" style="margin-bottom:12px">PIN ограничивает доступ к интерфейсу, но <b>не шифрует</b> данные.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn secondary" onclick="setPin()">${D.pin ? 'Изменить / убрать PIN' : 'Установить PIN'}</button>
+        <button class="btn secondary" onclick="lockNow()">Заблокировать сейчас</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:8px">Защита и ограничения</h3>
+      <div class="warning">
+        Данные хранятся локально в браузере этого устройства. Очистка данных сайта или смена браузера может удалить архив.<br><br>
+        <b>PIN не является шифрованием.</b> Не храните единственную копию медицинской информации только здесь.<br><br>
+        Используйте шифрование устройства и регулярные резервные копии в защищённом хранилище.
+      </div>
+    </div>
+  `;
+}
+function savePatient() {
+  D.patient = $('patient').value.trim();
+  D.diagnosis = $('diagnosis').value.trim();
+  save();
+  render();
+}
+function reportHTML() {
+  let s = `<h1>Медицинская сводка</h1><p><b>${esc(D.patient)}</b></p><p><b>Диагноз:</b> ${esc(D.diagnosis)}</p><p class="muted">Сформировано: ${fmt(localDate())}. Только внесённые в архив сведения.</p><h2>Хронология</h2>`;
+  [...D.records].sort((a, b) => (a.date || '').localeCompare(b.date || '')).forEach(x => {
+    s += `<div class="printrow"><p><b>${fmt(x.date)} · ${esc(x.kind)}</b><br>${esc(x.conclusion)}<br>${esc(x.place || '')}${x.doctor ? '<br>Врач: ' + esc(x.doctor) : ''}<br>${esc(x.details || '')}</p></div>`;
+  });
+  s += '<h2>Анализы</h2>';
+  [...D.labs].sort((a, b) => (a.date || '').localeCompare(b.date || '')).forEach(x => {
+    s += `<p>${fmt(x.date)} · ${esc(x.name)}: ${esc(x.value)} ${esc(x.unit)}; референс: ${esc(x.ref || 'не указан')}</p>`;
+  });
+  s += '<h2>Этапы лечения</h2>';
+  D.treatments.forEach(x => {
+    s += `<p><b>${esc(x.name)}</b> (${fmt(x.start)} — ${fmt(x.end)})<br>${esc(x.regimen)}<br>Ответ: ${esc(x.response)}<br>Переносимость: ${esc(x.side)}</p>`;
+  });
+  s += '<h2>Лекарства</h2>';
+  D.meds.forEach(x => {
+    s += `<p><b>${esc(x.name)}</b> · ${esc(x.dose)} · ${fmt(x.start)} — ${fmt(x.end)}<br>${esc(x.note)}</p>`;
+  });
+  s += '<h2>Вопросы без ответа</h2>';
+  D.qs.filter(x => !x.done).forEach(x => { s += `<p>• ${esc(x.text)}</p>`; });
+  return s;
+}
+function printReport() {
+  $('printArea').innerHTML = reportHTML();
+  window.print();
+}
+function setPin() {
+  const p = prompt('Новый PIN-код. Оставьте пустым, чтобы убрать PIN:', '');
+  if (p === null) return;
+  if (p && !/^\d{4,12}$/.test(p)) { alert('PIN должен содержать от 4 до 12 цифр'); return; }
+  D.pin = p;
+  save();
+  render();
+}
+function lockNow() {
+  if (!D.pin) { alert('Сначала установите PIN-код'); return; }
+  $('pinEntry').value = '';
+  $('pinScreen').classList.add('open');
+}
+function unlock() {
+  if ($('pinEntry').value === D.pin) {
+    $('pinScreen').classList.remove('open');
+  } else {
+    alert('Неверный PIN');
+    $('pinEntry').value = '';
+  }
+}
+async function backup() {
+  const files = {};
+  for (const r of D.records) {
+    for (const f of (r.files || [])) {
+      const b = await fileGet(f.k);
+      if (b) {
+        files[f.k] = await new Promise(ok => {
+          const rd = new FileReader();
+          rd.onload = () => ok(rd.result);
+          rd.readAsDataURL(b);
+        });
+      }
+    }
+  }
+  const blob = new Blob([JSON.stringify({ format: 'istoriya-backup-v3', D, files }, null, 2)], { type: 'application/json' });
+  download(`istoriya_backup_${localDate()}.json`, blob);
+}
+function download(name, blob) {
+  const a = document.createElement('a');
+  const u = URL.createObjectURL(blob);
+  a.href = u; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 30000);
+}
+async function restore(inp) {
+  const f = inp.files[0];
+  if (!f) return;
+  try {
+    const o = JSON.parse(await f.text());
+    const d = o.D || o;
+    if (!d.records) throw Error('bad');
+    if (!confirm('Заменить текущий архив данными из резервной копии?')) return;
+    D = normalize(d);
+    for (const [k, v] of Object.entries(o.files || {})) {
+      const b = await (await fetch(v)).blob();
+      await filePut(k, b);
+    }
+    save();
+    alert('Резервная копия восстановлена');
+    render();
+  } catch {
+    alert('Не удалось прочитать копию. Проверьте JSON-файл резервной копии этой программы.');
+  } finally {
+    inp.value = '';
+  }
+}
+
+(async () => {
+  await initDB();
+  D = load();
+  save();
+  render();
+  if (D.pin) $('pinScreen').classList.add('open');
+})();
+
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(err => {
@@ -325,4 +1482,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     });
   });
 }
-</script></body></html>
+</script>
+</body>
+</html>
